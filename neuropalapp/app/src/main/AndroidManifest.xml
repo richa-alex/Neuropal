@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Permissions for Samsung Health Data SDK -->
+    <uses-permission android:name="com.samsung.android.sdk.healthdata.permission.READ"/>
+    <uses-permission android:name="com.samsung.android.sdk.healthdata.permission.WRITE"/>
+    
+    <!-- Location permissions for emergency and tracking features -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    
+    <!-- Background location for continuous tracking (like delivery apps) -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    
+    <!-- Network location for indoor positioning -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    
+    <!-- Internet for location services -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    
+    <!-- Audio permissions for emergency sound -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    
+    <!-- App blocking permissions -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" 
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    
+    <!-- Widget permissions -->
+    <uses-permission android:name="android.permission.BIND_APPWIDGET" />
+    
+    <!-- Wear OS permissions -->
+    <uses-permission android:name="com.google.android.permission.PROVIDE_BACKGROUND" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    
+    <!-- Hardware features for precise location (like delivery apps) -->
+    <uses-feature
+        android:name="android.hardware.location"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location.network"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.wifi"
+        android:required="false" />
+    
+    <!-- Wear OS feature -->
+    <uses-feature android:name="android.software.companion_device_setup" android:required="false" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Neuropal">
+
+    <activity android:name=".MainActivity"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity>
+
+    <!-- App Blocking Overlay Activity -->
+    <activity 
+        android:name=".services.AppBlockingOverlayActivity"
+        android:exported="false"
+        android:theme="@style/Theme.Neuropal"
+        android:launchMode="singleTop"
+        android:excludeFromRecents="true"
+        android:taskAffinity=""
+        android:finishOnTaskLaunch="true" />
+
+    <!-- App Blocking Service -->
+    <service 
+        android:name=".services.AppBlockingService"
+        android:exported="false"
+        android:foregroundServiceType="specialUse">
+        <property 
+            android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+            android:value="App blocking and digital wellbeing" />
+    </service>
+
+    <!-- Sticky Note Widget -->
+    <receiver android:name=".widgets.StickyNoteWidget"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent-filter>
+        <meta-data android:name="android.appwidget.provider"
+            android:resource="@xml/sticky_note_widget_info" />
+    </receiver>
+
+    <!-- Wear OS Data Layer Service -->
+    <service android:name=".wear.WearDataListenerService"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+            <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+            <action android:name="com.google.android.gms.wearable.CAPABILITY_CHANGED" />
+            <data android:scheme="wear" android:host="*" />
+        </intent-filter>
+        <!-- Declare capability for Wear OS discovery -->
+        <meta-data android:name="com.google.android.wearable.beta.app"
+            android:resource="@xml/wearable_app_desc" />
+    </service>
+
+    <!-- Caregiver Notification Service -->
+    <service android:name=".services.CaregiverNotificationService"
+        android:enabled="true"
+        android:exported="false"
+        android:foregroundServiceType="specialUse">
+        <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+            android:value="caregiver_monitoring" />
+    </service>
+
+    </application>
+
+
+</manifest>
+

@@ -1,0 +1,393 @@
+{% extends 'base.html' %}
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="page-header mb-8">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-primary mb-2">Settings</h1>
+            <p class="text-text-light">Manage your account preferences and contact information</p>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline">
+            <i data-lucide="arrow-left"></i>
+            Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="settings-container">
+    <div class="grid grid-cols-1 gap-8">
+
+        <!-- Contact Information Card -->
+        <div class="card">
+            <div class="card-header">
+                <div class="flex items-center gap-3">
+                    <div class="settings-icon">
+                        <i data-lucide="phone" style="width: 1.5rem; height: 1.5rem; color: var(--secondary);"></i>
+                    </div>
+                    <div>
+                        <h3 class="card-title">Contact Information</h3>
+                        <p class="text-sm text-text-light">Update your phone number for emergency notifications</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <form method="POST" class="settings-form">
+                    <div class="form-group">
+                        <label for="phone_number" class="form-label">
+                            <i data-lucide="phone" style="width: 1rem; height: 1rem;"></i>
+                            Phone Number
+                        </label>
+                        <input type="tel" id="phone_number" name="phone_number" class="form-input"
+                            placeholder="Enter your phone number (e.g., +1234567890)"
+                            value="{{ user_data.get('phone_number', '') }}">
+                        <div class="form-help">
+                            <i data-lucide="info" style="width: 0.875rem; height: 0.875rem;"></i>
+                            This number will be used for emergency notifications and important alerts
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i data-lucide="save"></i>
+                            Save Changes
+                        </button>
+                        <button type="button" onclick="clearPhoneNumber()" class="btn btn-outline">
+                            <i data-lucide="x"></i>
+                            Clear
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Account Information Card (Read-only) -->
+        <div class="card">
+            <div class="card-header">
+                <div class="flex items-center gap-3">
+                    <div class="settings-icon">
+                        <i data-lucide="user" style="width: 1.5rem; height: 1.5rem; color: var(--info);"></i>
+                    </div>
+                    <div>
+                        <h3 class="card-title">Account Information</h3>
+                        <p class="text-sm text-text-light">Your account details</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label class="info-label">
+                            <i data-lucide="mail" style="width: 1rem; height: 1rem;"></i>
+                            Email Address
+                        </label>
+                        <div class="info-value">{{ user_data.get('email', 'Not available') }}</div>
+                    </div>
+
+                    <div class="info-item">
+                        <label class="info-label">
+                            <i data-lucide="user-circle" style="width: 1rem; height: 1rem;"></i>
+                            Full Name
+                        </label>
+                        <div class="info-value">{{ user_data.get('name', 'Not available') }}</div>
+                    </div>
+
+                    <div class="info-item">
+                        <label class="info-label">
+                            <i data-lucide="shield" style="width: 1rem; height: 1rem;"></i>
+                            Account Type
+                        </label>
+                        <div class="info-value">
+                            <span class="account-type-badge">{{ user_data.get('type', 'Unknown').title() }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Emergency Contacts Info Card -->
+        <div class="card">
+            <div class="card-header">
+                <div class="flex items-center gap-3">
+                    <div class="settings-icon">
+                        <i data-lucide="alert-triangle"
+                            style="width: 1.5rem; height: 1.5rem; color: var(--warning);"></i>
+                    </div>
+                    <div>
+                        <h3 class="card-title">Emergency Notifications</h3>
+                        <p class="text-sm text-text-light">How emergency alerts work</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="emergency-info">
+                    <div class="info-box">
+                        <div class="info-box-icon">
+                            <i data-lucide="smartphone"
+                                style="width: 1.25rem; height: 1.25rem; color: var(--success);"></i>
+                        </div>
+                        <div class="info-box-content">
+                            <h4>SMS Notifications</h4>
+                            <p>Receive instant text messages when children trigger emergency alerts or fall detection
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-box-icon">
+                            <i data-lucide="map-pin" style="width: 1.25rem; height: 1.25rem; color: var(--danger);"></i>
+                        </div>
+                        <div class="info-box-content">
+                            <h4>Location Alerts</h4>
+                            <p>Get GPS coordinates and location details when emergency situations occur</p>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-box-icon">
+                            <i data-lucide="clock" style="width: 1.25rem; height: 1.25rem; color: var(--info);"></i>
+                        </div>
+                        <div class="info-box-content">
+                            <h4>Real-time Updates</h4>
+                            <p>Monitor emergency status and receive updates through the web dashboard</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .page-header {
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--borders);
+    }
+
+    .settings-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .settings-icon {
+        width: 3rem;
+        height: 3rem;
+        background: rgba(79, 70, 229, 0.1);
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .settings-form {
+        max-width: 500px;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+        font-size: 0.875rem;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid var(--borders);
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+        transition: all 0.3s ease;
+        background: var(--white);
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: var(--secondary);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .form-help {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+        font-size: 0.75rem;
+        color: var(--text-light);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .info-grid {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .info-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        color: var(--primary);
+        font-size: 0.875rem;
+    }
+
+    .info-value {
+        padding: 0.75rem 1rem;
+        background: rgba(249, 250, 251, 0.8);
+        border: 1px solid var(--borders);
+        border-radius: 0.5rem;
+        color: var(--text);
+        font-size: 0.875rem;
+    }
+
+    .account-type-badge {
+        background: linear-gradient(135deg, var(--success), #10B981);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 1rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .emergency-info {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .info-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(249, 250, 251, 0.5);
+        border-radius: 0.75rem;
+        border: 1px solid var(--borders);
+    }
+
+    .info-box-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        background: var(--white);
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 1px solid var(--borders);
+    }
+
+    .info-box-content h4 {
+        margin: 0 0 0.25rem 0;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .info-box-content p {
+        margin: 0;
+        font-size: 0.75rem;
+        color: var(--text-light);
+        line-height: 1.4;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .form-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .info-box {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .info-box-icon {
+            align-self: center;
+        }
+    }
+</style>
+
+<script>
+    function clearPhoneNumber() {
+        document.getElementById('phone_number').value = '';
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // Initialize icons
+        lucide.createIcons();
+
+        // Add form validation
+        const form = document.querySelector('.settings-form');
+        const phoneInput = document.getElementById('phone_number');
+
+        form.addEventListener('submit', function (e) {
+            const phoneValue = phoneInput.value.trim();
+
+            if (phoneValue && !isValidPhoneNumber(phoneValue)) {
+                e.preventDefault();
+                alert('Please enter a valid phone number');
+                phoneInput.focus();
+                return false;
+            }
+        });
+
+        // Real-time phone number formatting
+        phoneInput.addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\D/g, '');
+
+            // Basic formatting for US numbers
+            if (value.length >= 10) {
+                if (value.startsWith('1') && value.length === 11) {
+                    value = '+1 (' + value.slice(1, 4) + ') ' + value.slice(4, 7) + '-' + value.slice(7, 11);
+                } else if (value.length === 10) {
+                    value = '(' + value.slice(0, 3) + ') ' + value.slice(3, 6) + '-' + value.slice(6, 10);
+                }
+            }
+
+            e.target.value = value;
+        });
+    });
+
+    function isValidPhoneNumber(phone) {
+        // Remove all non-digit characters
+        const digits = phone.replace(/\D/g, '');
+
+        // Check if it's a valid length (10 digits for US, 11 with country code)
+        return digits.length >= 10 && digits.length <= 15;
+    }
+</script>
+{% endblock %}

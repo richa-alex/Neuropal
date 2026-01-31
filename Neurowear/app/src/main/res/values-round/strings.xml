@@ -1,0 +1,4 @@
+<resources>
+    <!-- Round device specific strings for NeuroPal companion app -->
+    <string name="welcome_message">Welcome to NeuroPal</string>
+</resources>

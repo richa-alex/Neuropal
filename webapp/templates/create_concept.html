@@ -1,0 +1,451 @@
+{% extends 'base.html' %}
+{% block title %}Create New Concept{% endblock %}
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="flex items-center gap-4 mb-6">
+        <div class="page-icon">
+            <i data-lucide="lightbulb"></i>
+        </div>
+        <div>
+            <h1 class="text-3xl font-bold text-primary mb-1">Create New Concept</h1>
+            <p class="text-text-light">Define a new learning concept with clear objectives</p>
+        </div>
+    </div>
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+        <a href="{{ url_for('dashboard') }}" class="breadcrumb-link">
+            <i data-lucide="layout-dashboard"></i>
+            Dashboard
+        </a>
+        <i data-lucide="chevron-right"></i>
+        <span class="breadcrumb-current">Create Concept</span>
+    </nav>
+</div>
+
+<!-- Main Form Card -->
+<div class="form-container">
+    <div class="card form-card">
+        <div class="card-header">
+            <div class="header-content">
+                <div class="header-icon">
+                    <i data-lucide="plus-circle"></i>
+                </div>
+                <div>
+                    <h3 class="card-title">Concept Details</h3>
+                    <p class="text-sm text-text-light">Provide basic information about your new concept</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <form method="post" class="concept-form">
+                <!-- Concept Name -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i data-lucide="type"></i>
+                        Concept Name
+                    </label>
+                    <input type="text" name="name" class="form-input"
+                        placeholder="Enter a clear, descriptive name for your concept" required autocomplete="off">
+                    <div class="form-help">
+                        <i data-lucide="info"></i>
+                        Choose a name that clearly describes what will be learned or practiced
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i data-lucide="align-left"></i>
+                        Description (optional)
+                    </label>
+                    <textarea name="description" class="form-textarea" rows="4"
+                        placeholder="Describe the concept, its goals, and what children will learn (optional)..."></textarea>
+                    <div class="form-help">
+                        <i data-lucide="info"></i>
+                        Provide details about objectives, skills to be developed, and expected outcomes
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline">
+                        <i data-lucide="arrow-left"></i>
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i data-lucide="rocket"></i>
+                        Create Concept
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quick Tips Card -->
+    <div class="tips-card card">
+        <div class="card-header">
+            <h4 class="card-title">
+                <i data-lucide="lightbulb"></i>
+                Quick Tips
+            </h4>
+        </div>
+        <div class="card-body">
+            <div class="tips-list">
+                <div class="tip-item">
+                    <div class="tip-icon">
+                        <i data-lucide="target"></i>
+                    </div>
+                    <div class="tip-content">
+                        <h5>Be Specific</h5>
+                        <p>Choose clear, specific names that describe exactly what will be learned.</p>
+                    </div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-icon">
+                        <i data-lucide="users"></i>
+                    </div>
+                    <div class="tip-content">
+                        <h5>Think Age-Appropriate</h5>
+                        <p>Consider the age and skill level of the children who will work with this concept.</p>
+                    </div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-icon">
+                        <i data-lucide="check-square"></i>
+                    </div>
+                    <div class="tip-content">
+                        <h5>Plan Tasks</h5>
+                        <p>After creating the concept, you'll be able to add specific tasks and activities.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Page Header */
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .page-icon {
+        width: 4rem;
+        height: 4rem;
+        background: linear-gradient(135deg, var(--secondary), #6366F1);
+        border-radius: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .page-icon i {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: var(--text-light);
+        margin-top: 1rem;
+    }
+
+    .breadcrumb-link {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        color: var(--secondary);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s ease;
+    }
+
+    .breadcrumb-link:hover {
+        color: #4338CA;
+    }
+
+    .breadcrumb-link i {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    .breadcrumb i[data-lucide="chevron-right"] {
+        width: 1rem;
+        height: 1rem;
+        color: var(--borders);
+    }
+
+    .breadcrumb-current {
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    /* Form Container */
+    .form-container {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* Form Card */
+    .form-card {
+        height: fit-content;
+    }
+
+    .header-content {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .header-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        background: rgba(79, 70, 229, 0.1);
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--secondary);
+    }
+
+    .header-icon i {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    /* Form Styles */
+    .concept-form {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .form-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        color: var(--primary);
+        font-size: 0.875rem;
+    }
+
+    .form-label i {
+        width: 1rem;
+        height: 1rem;
+        color: var(--text-light);
+    }
+
+    .form-input,
+    .form-textarea {
+        padding: 0.875rem 1rem;
+        border: 2px solid var(--borders);
+        border-radius: 0.75rem;
+        font-size: 0.9375rem;
+        transition: all 0.3s ease;
+        background: var(--white);
+        font-family: inherit;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+        outline: none;
+        border-color: var(--secondary);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .form-textarea {
+        resize: vertical;
+        min-height: 120px;
+        line-height: 1.6;
+    }
+
+    .form-help {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        font-size: 0.8125rem;
+        color: var(--text-light);
+        background: rgba(59, 130, 246, 0.05);
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        border-left: 3px solid var(--info);
+    }
+
+    .form-help i {
+        width: 0.875rem;
+        height: 0.875rem;
+        color: var(--info);
+        margin-top: 0.125rem;
+        flex-shrink: 0;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--borders);
+    }
+
+    /* Tips Card */
+    .tips-card {
+        height: fit-content;
+        position: sticky;
+        top: 2rem;
+    }
+
+    .tips-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .tip-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .tip-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        background: linear-gradient(135deg, var(--accent), #F59E0B);
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .tip-icon i {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .tip-content h5 {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--primary);
+        margin: 0 0 0.25rem 0;
+    }
+
+    .tip-content p {
+        font-size: 0.8125rem;
+        color: var(--text-light);
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    /* Loading State */
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .form-container {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .tips-card {
+            position: static;
+            order: -1;
+        }
+
+        .page-header .flex {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .tip-item {
+            align-items: center;
+            text-align: center;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-header {
+            margin-bottom: 1rem;
+        }
+
+        .breadcrumb {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.querySelector('.concept-form');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const nameInput = form.querySelector('input[name="name"]');
+        const descriptionTextarea = form.querySelector('textarea[name="description"]');
+
+        // Form submission handling
+        form.addEventListener('submit', function (e) {
+            // Show loading state
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<div class="loading"></div>Creating concept...';
+            submitBtn.disabled = true;
+
+            // Re-enable button after 5 seconds (in case of errors)
+            setTimeout(() => {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }, 5000);
+        });
+
+        // Auto-resize textarea
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = textarea.scrollHeight + 'px';
+        }
+
+        descriptionTextarea.addEventListener('input', function () {
+            autoResize(this);
+        });
+
+        // Character counter for name field (optional enhancement)
+        nameInput.addEventListener('input', function () {
+            const maxLength = 100;
+            const currentLength = this.value.length;
+
+            if (currentLength > maxLength * 0.8) {
+                this.style.borderColor = currentLength >= maxLength ? 'var(--danger)' : 'var(--warning)';
+            } else {
+                this.style.borderColor = 'var(--borders)';
+            }
+        });
+
+        // Initialize icons
+        lucide.createIcons();
+    });
+</script>
+{% endblock %}

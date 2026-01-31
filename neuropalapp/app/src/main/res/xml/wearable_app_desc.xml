@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wearableApp package="com.example.neurowear">
+    <versionCode>1</versionCode>
+    <versionName>1.0</versionName>
+    
+    <!-- Declare capabilities for discovery -->
+    <capabilities>
+        <capability name="neuropal_phone_app" />
+    </capabilities>
+</wearableApp>

@@ -1,0 +1,879 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block head %}
+{% endblock %}
+
+{% block content %}
+<!-- Emergency Alert Banner -->
+<div id="emergency-banner" class="emergency-banner" style="display: none;">
+  <div class="emergency-content">
+    <i data-lucide="alert-triangle"></i>
+    <span id="emergency-text">Emergency Alert</span>
+    <button id="emergency-details-btn" onclick="showEmergencyDetails()" class="emergency-details-btn"
+      style="display: none;">
+      <i data-lucide="info"></i>
+      Details
+    </button>
+  </div>
+</div>
+
+<!-- Emergency Details Modal -->
+<div id="emergency-modal" class="emergency-modal" style="display: none;">
+  <div class="emergency-modal-content">
+    <div class="emergency-modal-header">
+      <h3><i data-lucide="alert-triangle"></i> Emergency Alert Details</h3>
+      <button onclick="closeEmergencyModal()" class="close-btn">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div class="emergency-modal-body">
+      <div class="emergency-info">
+        <div class="info-row">
+          <strong>Child:</strong> <span id="modal-child-name">-</span>
+        </div>
+        <div class="info-row">
+          <strong>Time:</strong> <span id="modal-timestamp">-</span>
+        </div>
+        <div class="info-row">
+          <strong>Source:</strong> <span id="modal-source">-</span>
+        </div>
+        <div class="info-row">
+          <strong>Coordinates:</strong> <span id="modal-coordinates">-</span>
+        </div>
+        <div class="info-row">
+          <strong>Accuracy:</strong> <span id="modal-accuracy">-</span>
+        </div>
+      </div>
+      <div class="emergency-map-container">
+        <div id="emergency-map" style="width: 100%; height: 300px; border-radius: 8px; border: 1px solid #ddd;"></div>
+      </div>
+      <div class="emergency-actions">
+        <button onclick="openGoogleMaps()" class="btn btn-primary">
+          <i data-lucide="external-link"></i>
+          Open in Google Maps
+        </button>
+        <button onclick="copyCoordinates()" class="btn btn-secondary">
+          <i data-lucide="copy"></i>
+          Copy Coordinates
+        </button>
+        <button onclick="clearEmergency()" class="btn btn-danger">
+          <i data-lucide="check"></i>
+          Clear Emergency
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Dashboard Header -->
+<div class="page-header mb-8">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-bold text-primary mb-2">Caregiver Dashboard</h1>
+      <p class="text-text-light">Manage your classes and track progress efficiently</p>
+    </div>
+    <a href="{{ url_for('create_concept') }}" class="btn btn-primary">
+      <i data-lucide="plus"></i>
+      Create New Class
+    </a>
+    <a href="{{ url_for('settings') }}" class="btn btn-outline">
+      <i data-lucide="settings"></i>
+      Settings
+    </a>
+    <button onclick="testEmergencyWithGPS()" class="btn" style="background: #dc2626; color: white; margin-left: 1rem;">
+      <i data-lucide="map-pin"></i>
+      Test Emergency + GPS
+    </button>
+  </div>
+</div>
+
+<!-- Stats Overview -->
+<div class="stats-grid grid grid-cols-4 mb-8">
+  <div class="stat-card card">
+    <div class="card-body text-center">
+      <div class="stat-icon">
+        <i data-lucide="book-open" style="width: 2rem; height: 2rem; color: var(--secondary);"></i>
+      </div>
+      <div class="text-2xl font-bold text-primary mb-1">{{ concepts|length }}</div>
+      <div class="text-sm text-text-light">Total Classes</div>
+    </div>
+  </div>
+
+  <div class="stat-card card">
+    <div class="card-body text-center">
+      <div class="stat-icon">
+        <i data-lucide="users" style="width: 2rem; height: 2rem; color: var(--success);"></i>
+      </div>
+      <div class="text-2xl font-bold text-primary mb-1">{{ total_students }}</div>
+      <div class="text-sm text-text-light">Students</div>
+    </div>
+  </div>
+
+  <div class="stat-card card">
+    <div class="card-body text-center">
+      <div class="stat-icon">
+        <i data-lucide="trending-up" style="width: 2rem; height: 2rem; color: var(--accent);"></i>
+      </div>
+      <div class="text-2xl font-bold text-primary mb-1">{{ progress_rate_today }}%</div>
+      <div class="text-sm text-text-light">Progress Rate Today</div>
+    </div>
+  </div>
+
+  <div class="stat-card card">
+    <div class="card-body text-center">
+      <div class="stat-icon">
+        <i data-lucide="check-square" style="width: 2rem; height: 2rem; color: var(--info);"></i>
+      </div>
+      <div class="text-2xl font-bold text-primary mb-1">{{ total_tasks }}</div>
+      <div class="text-sm text-text-light">Total Tasks</div>
+    </div>
+  </div>
+</div>
+
+<!-- Classes Grid -->
+<div class="classes-section">
+  <div class="section-header flex items-center justify-between mb-6">
+    <h2 class="text-xl font-semibold text-primary">Your Classes</h2>
+    <div class="search-filter flex items-center gap-4">
+      <div class="search-box" style="position: relative;">
+        <i data-lucide="search"
+          style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: var(--text-light);"></i>
+        <input type="text" placeholder="Search classes..."
+          style="padding: 0.5rem 0.75rem 0.5rem 2.5rem; border: 2px solid var(--borders); border-radius: 0.75rem; background: var(--white); font-size: 0.875rem;" />
+      </div>
+    </div>
+  </div>
+
+  {% if concepts %}
+  <div class="classes-grid grid grid-cols-3 gap-6">
+    {% for concept in concepts %}
+    <div class="class-card card h-full">
+      <div class="card-header">
+        <div class="flex items-start justify-between">
+          <div class="class-icon">
+            <div
+              style="width: 3rem; height: 3rem; background: linear-gradient(135deg, var(--secondary), #6366F1); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+              <i data-lucide="graduation-cap" style="color: white; width: 1.5rem; height: 1.5rem;"></i>
+            </div>
+          </div>
+          <div class="class-code">
+            <span class="code-badge">{{ concept.code }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body flex flex-col h-full">
+        <div class="flex-grow">
+          <h3 class="card-title text-lg font-semibold text-primary">{{ concept.name }}</h3>
+          <p class="card-text text-sm text-text-light">{{ concept.description }}</p>
+        </div>
+
+        <div class="class-stats mb-4">
+          <div class="stats-row flex flex-col gap-2 text-sm text-text-light">
+            <span class="flex items-center gap-1">
+              <i data-lucide="users" style="width: 0.875rem; height: 0.875rem;"></i>
+              {{ concept.student_count }}
+            </span>
+            <span class="flex items-center gap-1">
+              <i data-lucide="clock" style="width: 0.875rem; height: 0.875rem;"></i>
+              {{ concept.task_count }}
+            </span>
+          </div>
+        </div>
+
+        <div class="class-actions flex gap-2 mt-auto">
+          <a href="{{ url_for('concept_detail', concept_id=concept.id) }}" class="btn btn-primary flex-1">
+            <i data-lucide="eye"></i>
+            View Details
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <!-- Empty State -->
+  <div class="empty-state card">
+    <div class="card-body text-center" style="padding: 4rem 2rem;">
+      <div class="empty-icon mb-4">
+        <div
+          style="width: 6rem; height: 6rem; margin: 0 auto; background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(99, 102, 241, 0.1)); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+          <i data-lucide="book-open" style="width: 2.5rem; height: 2.5rem; color: var(--secondary);"></i>
+        </div>
+      </div>
+      <h3 class="text-xl font-semibold text-primary mb-2">No classes created yet</h3>
+      <p class="text-text-light mb-6">Get started by creating your first class to begin managing your educational
+        content.</p>
+      <a href="{{ url_for('create_concept') }}" class="btn btn-primary">
+        <i data-lucide="plus"></i>
+        Create Your First Class
+      </a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  /* Emergency Alert Styles */
+  .emergency-banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+    color: white;
+    padding: 1rem;
+    z-index: 1000;
+    animation: emergencyPulse 1s infinite;
+  }
+
+  .emergency-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    font-weight: 600;
+  }
+
+  .emergency-map-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    transition: all 0.3s ease;
+  }
+
+  .emergency-map-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+
+  .emergency-details-btn {
+    background: rgba(59, 130, 246, 0.8);
+    border: 1px solid rgba(59, 130, 246, 1);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    transition: all 0.3s ease;
+  }
+
+  .emergency-details-btn:hover {
+    background: rgba(59, 130, 246, 1);
+  }
+
+  .emergency-clear-btn {
+    background: rgba(34, 197, 94, 0.8);
+    border: 1px solid rgba(34, 197, 94, 1);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    transition: all 0.3s ease;
+  }
+
+  .emergency-clear-btn:hover {
+    background: rgba(34, 197, 94, 1);
+  }
+
+  /* Emergency Modal Styles */
+  .emergency-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .emergency-modal-content {
+    background: white;
+    border-radius: 12px;
+    max-width: 600px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  }
+
+  .emergency-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: between;
+    padding: 1.5rem;
+    border-bottom: 1px solid #e5e7eb;
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+    color: white;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .emergency-modal-header h3 {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .close-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    padding: 0.5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s ease;
+  }
+
+  .close-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  .emergency-modal-body {
+    padding: 1.5rem;
+  }
+
+  .emergency-info {
+    background: #f9fafb;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .info-row:last-child {
+    border-bottom: none;
+  }
+
+  .info-row strong {
+    color: #374151;
+    font-weight: 600;
+  }
+
+  .emergency-map-container {
+    margin-bottom: 1.5rem;
+  }
+
+  .emergency-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .emergency-actions .btn {
+    flex: 1;
+    min-width: 140px;
+    justify-content: center;
+  }
+
+  .btn-danger {
+    background: #dc2626;
+    color: white;
+    border: 1px solid #dc2626;
+  }
+
+  .btn-danger:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+  }
+
+  .btn-secondary {
+    background: #6b7280;
+    color: white;
+    border: 1px solid #6b7280;
+  }
+
+  .btn-secondary:hover {
+    background: #4b5563;
+    border-color: #4b5563;
+  }
+
+  @keyframes emergencyPulse {
+
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.8;
+    }
+  }
+
+  /* Dashboard-specific styles */
+  .page-header {
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--borders);
+  }
+
+  .stats-grid {
+    gap: 1.5rem;
+  }
+
+  .stat-card {
+    border: 1px solid var(--borders);
+    transition: all 0.3s ease;
+  }
+
+  .stat-card:hover {
+    border-color: var(--secondary);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
+    transform: translateY(-2px);
+  }
+
+  .stat-icon {
+    margin-bottom: 1rem;
+  }
+
+  .classes-grid {
+    gap: 1.5rem;
+  }
+
+  .class-card {
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+    border: 1px solid var(--borders);
+  }
+
+  .class-card:hover {
+    border-color: var(--secondary);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    transform: translateY(-4px);
+  }
+
+  .code-badge {
+    background: linear-gradient(135deg, var(--accent), #F59E0B);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .class-stats {
+    background: rgba(249, 250, 251, 0.5);
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .class-actions {
+    padding-top: 1rem;
+    border-top: 1px solid var(--borders);
+  }
+
+  .empty-state {
+    border: 2px dashed var(--borders);
+    background: rgba(249, 250, 251, 0.5);
+  }
+
+  .search-box input {
+    transition: all 0.3s ease;
+  }
+
+  .search-box input:focus {
+    outline: none;
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  }
+
+  /* Mobile Responsive */
+  @media (max-width: 768px) {
+    .page-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .classes-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .search-filter {
+      width: 100%;
+    }
+
+    .search-box {
+      flex: 1;
+    }
+
+    .search-box input {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .class-actions {
+      flex-direction: column;
+    }
+
+    .class-actions .btn {
+      flex: none;
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+
+  // Dashboard JavaScript functionality
+  function editClass(conceptId) {
+    console.log('Edit class:', conceptId);
+    alert('Edit functionality - redirect to edit page for class ID: ' + conceptId);
+  }
+
+  // Search functionality
+  document.addEventListener('DOMContentLoaded', function () {
+
+    const searchInput = document.querySelector('.search-box input');
+    if (searchInput) {
+      searchInput.addEventListener('input', function (e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const classCards = document.querySelectorAll('.class-card');
+
+        classCards.forEach(card => {
+          const title = card.querySelector('.card-title').textContent.toLowerCase();
+          const description = card.querySelector('.card-text').textContent.toLowerCase();
+
+          if (title.includes(searchTerm) || description.includes(searchTerm)) {
+            card.style.display = 'flex';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    }
+
+    // Add loading states for buttons
+    document.querySelectorAll('.btn').forEach(btn => {
+      btn.addEventListener('click', function (e) {
+        if (this.href && this.href.includes('create_concept')) {
+          const originalText = this.innerHTML;
+          this.innerHTML = '<div class="loading"></div>Creating...';
+          setTimeout(() => {
+            this.innerHTML = originalText;
+          }, 3000);
+        }
+      });
+    });
+
+    // Poll for emergency alerts using server-side endpoint (like notifications)
+    let lastEmergencyCheck = 0;
+    let shownEmergencies = new Set(); // Track which emergencies we've already shown
+
+    // Emergency alerts are now handled by the unified notification system in base.html
+    // This code is kept for backward compatibility but is no longer actively used
+
+    // Initialize icons
+    lucide.createIcons();
+  });
+
+  let currentEmergencyData = null;
+
+  // Emergency alert functions are now handled by the unified notification system in base.html
+  // These functions are kept for the emergency modal functionality
+
+  function showEmergencyDetails() {
+    if (!currentEmergencyData) return;
+
+    const modal = document.getElementById('emergency-modal');
+
+    // Populate modal with emergency data
+    document.getElementById('modal-child-name').textContent = currentEmergencyData.child_name || 'Unknown';
+    document.getElementById('modal-timestamp').textContent = currentEmergencyData.timestamp ?
+      new Date(currentEmergencyData.timestamp).toLocaleString() : 'Unknown';
+    document.getElementById('modal-source').textContent = currentEmergencyData.source || 'Unknown';
+
+    if (currentEmergencyData.latitude && currentEmergencyData.longitude) {
+      document.getElementById('modal-coordinates').textContent =
+        `${currentEmergencyData.latitude.toFixed(6)}, ${currentEmergencyData.longitude.toFixed(6)}`;
+      document.getElementById('modal-accuracy').textContent =
+        currentEmergencyData.accuracy ? `±${currentEmergencyData.accuracy.toFixed(1)}m` : 'Unknown';
+
+      // Initialize map
+      initializeEmergencyMap();
+    } else {
+      document.getElementById('modal-coordinates').textContent = 'Not available';
+      document.getElementById('modal-accuracy').textContent = 'Not available';
+
+      // Hide map container if no coordinates
+      document.querySelector('.emergency-map-container').style.display = 'none';
+    }
+
+    modal.style.display = 'flex';
+  }
+
+  function initializeEmergencyMap() {
+    if (!currentEmergencyData || !currentEmergencyData.latitude || !currentEmergencyData.longitude) return;
+
+    const lat = currentEmergencyData.latitude;
+    const lng = currentEmergencyData.longitude;
+    const childName = currentEmergencyData.child_name || 'Child';
+    const accuracy = currentEmergencyData.accuracy || 0;
+
+    const mapContainer = document.getElementById('emergency-map');
+
+    // Create interactive map with OpenStreetMap (free alternative to Google Maps)
+    mapContainer.innerHTML = `
+      <div id="leaflet-map" style="width: 100%; height: 300px; border-radius: 8px; border: 1px solid #d1d5db;"></div>
+    `;
+
+    // Load Leaflet CSS and JS if not already loaded
+    if (!document.getElementById('leaflet-css')) {
+      const leafletCSS = document.createElement('link');
+      leafletCSS.id = 'leaflet-css';
+      leafletCSS.rel = 'stylesheet';
+      leafletCSS.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      document.head.appendChild(leafletCSS);
+    }
+
+    if (!window.L) {
+      const leafletJS = document.createElement('script');
+      leafletJS.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      leafletJS.onload = function () {
+        createMap();
+      };
+      document.head.appendChild(leafletJS);
+    } else {
+      createMap();
+    }
+
+    function createMap() {
+      // Initialize the map
+      const map = L.map('leaflet-map').setView([lat, lng], 16);
+
+      // Add OpenStreetMap tiles
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19
+      }).addTo(map);
+
+      // Create custom emergency icon
+      const emergencyIcon = L.divIcon({
+        className: 'emergency-marker',
+        html: '<div style="background: #dc2626; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3);">SOS</div>',
+        iconSize: [36, 36],
+        iconAnchor: [18, 18]
+      });
+
+      // Add emergency marker
+      const marker = L.marker([lat, lng], { icon: emergencyIcon }).addTo(map);
+
+      // Add popup with emergency details
+      const popupContent = `
+        <div style="text-align: center; font-family: system-ui, -apple-system, sans-serif;">
+          <h4 style="margin: 0 0 8px 0; color: #dc2626; font-size: 14px;">🚨 Emergency Alert</h4>
+          <p style="margin: 4px 0; font-size: 13px;"><strong>${childName}</strong></p>
+          <p style="margin: 4px 0; font-size: 12px; color: #666;">
+            ${lat.toFixed(6)}, ${lng.toFixed(6)}
+          </p>
+          <p style="margin: 4px 0; font-size: 12px; color: #666;">
+            Accuracy: ±${accuracy.toFixed(1)}m
+          </p>
+          <p style="margin: 4px 0; font-size: 11px; color: #888;">
+            ${new Date(currentEmergencyData.timestamp).toLocaleString()}
+          </p>
+        </div>
+      `;
+
+      marker.bindPopup(popupContent).openPopup();
+
+      // Add accuracy circle if accuracy data is available
+      if (accuracy > 0) {
+        const accuracyCircle = L.circle([lat, lng], {
+          radius: accuracy,
+          color: '#dc2626',
+          fillColor: '#dc2626',
+          fillOpacity: 0.1,
+          weight: 2,
+          dashArray: '5, 5'
+        }).addTo(map);
+
+        // Add accuracy circle to popup
+        accuracyCircle.bindTooltip(`Accuracy: ±${accuracy.toFixed(1)}m`, {
+          permanent: false,
+          direction: 'top'
+        });
+      }
+
+      // Add scale control
+      L.control.scale().addTo(map);
+
+      // Add zoom control with custom position
+      map.zoomControl.setPosition('topright');
+
+      // Store map reference for potential future use
+      window.emergencyMap = map;
+    }
+  }
+
+  function closeEmergencyModal() {
+    document.getElementById('emergency-modal').style.display = 'none';
+  }
+
+  // Close modal when clicking outside of it
+  document.addEventListener('click', function (event) {
+    const modal = document.getElementById('emergency-modal');
+    if (event.target === modal) {
+      closeEmergencyModal();
+    }
+  });
+
+  function openGoogleMaps() {
+    if (currentEmergencyData && currentEmergencyData.latitude && currentEmergencyData.longitude) {
+      const lat = currentEmergencyData.latitude;
+      const lng = currentEmergencyData.longitude;
+      const childName = currentEmergencyData.child_name || 'Child';
+
+      // Open Google Maps with the emergency location
+      const googleMapsUrl = `https://www.google.com/maps?q=${lat},${lng}&z=16&t=m&hl=en&gl=US&mapclient=embed&cid=${encodeURIComponent('Emergency: ' + childName)}`;
+      window.open(googleMapsUrl, '_blank');
+    }
+  }
+
+  function copyCoordinates() {
+    if (currentEmergencyData && currentEmergencyData.latitude && currentEmergencyData.longitude) {
+      const coordinates = `${currentEmergencyData.latitude}, ${currentEmergencyData.longitude}`;
+      navigator.clipboard.writeText(coordinates).then(() => {
+        // Show temporary success message
+        const btn = event.target.closest('button');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i data-lucide="check"></i> Copied!';
+        btn.style.background = '#10b981';
+        setTimeout(() => {
+          btn.innerHTML = originalText;
+          btn.style.background = '';
+          lucide.createIcons();
+        }, 2000);
+      }).catch(() => {
+        alert('Failed to copy coordinates');
+      });
+    }
+  }
+
+  function clearEmergency() {
+    if (!currentEmergencyData || !currentEmergencyData.child_id) {
+      alert('No emergency data available');
+      return;
+    }
+
+    const childId = currentEmergencyData.child_id;
+
+    // Show confirmation dialog
+    if (!confirm(`Are you sure you want to clear the emergency alert for ${currentEmergencyData.child_name || 'this child'}?`)) {
+      return;
+    }
+
+    // Update button state
+    const btn = event.target.closest('button');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i data-lucide="loader"></i> Clearing...';
+    btn.disabled = true;
+
+    fetch(`/clear_emergency/${childId}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          // Hide emergency banner
+          document.getElementById('emergency-banner').style.display = 'none';
+
+          // Close modal
+          closeEmergencyModal();
+
+          // Show success message
+          alert('Emergency cleared successfully');
+
+          // Clear current emergency data
+          currentEmergencyData = null;
+        } else {
+          alert('Error clearing emergency: ' + (data.error || 'Unknown error'));
+          // Restore button
+          btn.innerHTML = originalText;
+          btn.disabled = false;
+          lucide.createIcons();
+        }
+      })
+      .catch(error => {
+        console.error('Error clearing emergency:', error);
+        alert('Error clearing emergency: ' + error.message);
+        // Restore button
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        lucide.createIcons();
+      });
+  }
+
+  function testEmergencyWithGPS() {
+    console.log('Testing emergency with GPS...');
+    fetch('/test_emergency_with_gps', {
+      method: 'POST'
+    })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          console.log('Test emergency with GPS created');
+        } else {
+          console.error('Error creating test emergency:', data.error);
+        }
+      })
+      .catch(error => {
+        console.error('Error creating test emergency:', error);
+      });
+  }
+</script>
+{% endblock %}

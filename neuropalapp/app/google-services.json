@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "646826075429",
+    "project_id": "neuropal-a74ed",
+    "storage_bucket": "neuropal-a74ed.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:646826075429:android:af317b6430a517eccde6cc",
+        "android_client_info": {
+          "package_name": "com.example.neuropal"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBPqhVI8R1auksU48CfB57gbLAaE2qjlUA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

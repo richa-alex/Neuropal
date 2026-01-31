@@ -1,0 +1,1989 @@
+{% extends 'base.html' %}
+{% block title %}{{ concept.name }}{% endblock %}
+{% block content %}
+<!-- Concept Header -->
+<div class="concept-header">
+  <div class="flex items-center justify-between mb-6">
+    <div class="flex items-center gap-4">
+      <div class="concept-icon">
+        <i data-lucide="lightbulb"></i>
+      </div>
+      <div>
+        <h1 class="text-3xl font-bold text-primary mb-1">{{ concept.name }}</h1>
+        <p class="text-text-light">Manage concept details, tasks, and progress</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline">
+        <i data-lucide="arrow-left"></i>
+        Back to Dashboard
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Tab Navigation -->
+<div class="tab-container">
+  <nav class="tab-nav">
+    <button class="tab-button active" data-tab="details">
+      <i data-lucide="file-text"></i>
+      Details
+    </button>
+    <button class="tab-button" data-tab="tasks">
+      <i data-lucide="check-square"></i>
+      Tasks
+      <span class="tab-badge">{{ tasks|length }}</span>
+    </button>
+    <button class="tab-button" data-tab="kids">
+      <i data-lucide="users"></i>
+      Kids
+      <span class="tab-badge">{{ kids|length }}</span>
+    </button>
+    <button class="tab-button" data-tab="analysis">
+      <i data-lucide="bar-chart-3"></i>
+      Analysis
+    </button>
+    <button class="tab-button" data-tab="supa">
+      <i data-lucide="bot"></i>
+      Supa AI
+    </button>
+  </nav>
+</div>
+
+<!-- Tab Content -->
+<div class="tab-content-container">
+  <!-- Details Tab -->
+  <div class="tab-content active" id="details-content">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i data-lucide="edit-3"></i>
+          Concept Information
+        </h3>
+        <p class="text-sm text-text-light">Update the concept details below</p>
+      </div>
+      <div class="card-body">
+        <form method="post" class="concept-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">
+                <i data-lucide="type"></i>
+                Concept Name
+              </label>
+              <input type="text" name="name" class="form-input" value="{{ concept.name }}" required
+                placeholder="Enter concept name">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">
+              <i data-lucide="align-left"></i>
+              Description (optional)
+            </label>
+            <textarea name="description" class="form-textarea" rows="4"
+              placeholder="Describe what this concept covers (optional)...">{{ concept.description }}</textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" name="update_concept" class="btn btn-primary">
+              <i data-lucide="save"></i>
+              Update Concept
+            </button>
+            <button type="submit" name="delete_concept" class="btn btn-danger"
+              onclick="return confirm('Are you sure you want to delete this concept? This action cannot be undone.')">
+              <i data-lucide="trash-2"></i>
+              Delete Concept
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tasks Tab -->
+  <div class="tab-content" id="tasks-content">
+    <div class="tab-header">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <h3 class="text-xl font-semibold">
+            <i data-lucide="check-square"></i>
+            Tasks Management
+          </h3>
+          <div class="current-time-indicator">
+            <i data-lucide="clock"></i>
+            <span>Current time: {{ current_time }}</span>
+          </div>
+        </div>
+        <a href="{{ url_for('add_task', concept_id=concept.id) }}" class="btn btn-primary">
+          <i data-lucide="plus"></i>
+          Add New Task
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        {% if tasks %}
+        <!-- Time-based Task Groups -->
+        {% set morning_tasks = tasks | selectattr('time_period', 'equalto', 'Morning') | list %}
+        {% set afternoon_tasks = tasks | selectattr('time_period', 'equalto', 'Afternoon') | list %}
+        {% set evening_tasks = tasks | selectattr('time_period', 'equalto', 'Evening') | list %}
+
+        <!-- Morning Tasks -->
+        {% if morning_tasks %}
+        <div class="time-period-section">
+          <div class="time-period-header morning">
+            <div class="time-period-icon">
+              <i data-lucide="sunrise"></i>
+            </div>
+            <h4 class="time-period-title">Morning (6:00 AM - 12:00 PM)</h4>
+            <span class="task-count">{{ morning_tasks | length }} task{{ 's' if morning_tasks | length != 1 else ''
+              }}</span>
+          </div>
+          <div class="task-grid">
+            {% for task in morning_tasks %}
+            <div class="task-card morning">
+              <div class="task-header">
+                <h4 class="task-title">{{ task.title }}</h4>
+                <div class="task-time">
+                  <span class="time-info">
+                    <i data-lucide="clock"></i>
+                    {{ format_time_for_display(task.start_time) }} - {{ format_time_for_display(task.end_time) }}
+                  </span>
+                </div>
+              </div>
+              <p class="task-description">
+                {% if task.description and task.description.strip() %}
+                {{ task.description }}
+                {% else %}
+                <em class="no-description">No description provided</em>
+                {% endif %}
+              </p>
+              <div class="task-actions">
+                <a href="{{ url_for('edit_task', concept_id=concept.id, task_id=task.id) }}"
+                  class="btn btn-outline btn-sm">
+                  <i data-lucide="edit"></i>
+                  Edit
+                </a>
+                <form method="post" action="{{ url_for('delete_task', concept_id=concept.id, task_id=task.id) }}"
+                  class="inline-form">
+                  <button type="submit" class="btn btn-danger btn-sm"
+                    onclick="return confirm('Are you sure you want to delete this task?')">
+                    <i data-lucide="trash-2"></i>
+                    Delete
+                  </button>
+                </form>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Afternoon Tasks -->
+        {% if afternoon_tasks %}
+        <div class="time-period-section">
+          <div class="time-period-header afternoon">
+            <div class="time-period-icon">
+              <i data-lucide="sun"></i>
+            </div>
+            <h4 class="time-period-title">Afternoon (12:00 PM - 6:00 PM)</h4>
+            <span class="task-count">{{ afternoon_tasks | length }} task{{ 's' if afternoon_tasks | length != 1 else ''
+              }}</span>
+          </div>
+          <div class="task-grid">
+            {% for task in afternoon_tasks %}
+            <div class="task-card afternoon">
+              <div class="task-header">
+                <h4 class="task-title">{{ task.title }}</h4>
+                <div class="task-time">
+                  <span class="time-info">
+                    <i data-lucide="clock"></i>
+                    {{ format_time_for_display(task.start_time) }} - {{ format_time_for_display(task.end_time) }}
+                  </span>
+                </div>
+              </div>
+              <p class="task-description">
+                {% if task.description and task.description.strip() %}
+                {{ task.description }}
+                {% else %}
+                <em class="no-description">No description provided</em>
+                {% endif %}
+              </p>
+              <div class="task-actions">
+                <a href="{{ url_for('edit_task', concept_id=concept.id, task_id=task.id) }}"
+                  class="btn btn-outline btn-sm">
+                  <i data-lucide="edit"></i>
+                  Edit
+                </a>
+                <form method="post" action="{{ url_for('delete_task', concept_id=concept.id, task_id=task.id) }}"
+                  class="inline-form">
+                  <button type="submit" class="btn btn-danger btn-sm"
+                    onclick="return confirm('Are you sure you want to delete this task?')">
+                    <i data-lucide="trash-2"></i>
+                    Delete
+                  </button>
+                </form>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Evening Tasks -->
+        {% if evening_tasks %}
+        <div class="time-period-section">
+          <div class="time-period-header evening">
+            <div class="time-period-icon">
+              <i data-lucide="moon"></i>
+            </div>
+            <h4 class="time-period-title">Evening (6:00 PM - 6:00 AM)</h4>
+            <span class="task-count">{{ evening_tasks | length }} task{{ 's' if evening_tasks | length != 1 else ''
+              }}</span>
+          </div>
+          <div class="task-grid">
+            {% for task in evening_tasks %}
+            <div class="task-card evening">
+              <div class="task-header">
+                <h4 class="task-title">{{ task.title }}</h4>
+                <div class="task-time">
+                  <span class="time-info">
+                    <i data-lucide="clock"></i>
+                    {{ format_time_for_display(task.start_time) }} - {{ format_time_for_display(task.end_time) }}
+                  </span>
+                </div>
+              </div>
+              <p class="task-description">
+                {% if task.description and task.description.strip() %}
+                {{ task.description }}
+                {% else %}
+                <em class="no-description">No description provided</em>
+                {% endif %}
+              </p>
+              <div class="task-actions">
+                <a href="{{ url_for('edit_task', concept_id=concept.id, task_id=task.id) }}"
+                  class="btn btn-outline btn-sm">
+                  <i data-lucide="edit"></i>
+                  Edit
+                </a>
+                <form method="post" action="{{ url_for('delete_task', concept_id=concept.id, task_id=task.id) }}"
+                  class="inline-form">
+                  <button type="submit" class="btn btn-danger btn-sm"
+                    onclick="return confirm('Are you sure you want to delete this task?')">
+                    <i data-lucide="trash-2"></i>
+                    Delete
+                  </button>
+                </form>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">
+            <i data-lucide="clipboard"></i>
+          </div>
+          <h3>No tasks yet</h3>
+          <p>Create your first task to get started with this concept.</p>
+          <a href="{{ url_for('add_task', concept_id=concept.id) }}" class="btn btn-primary">
+            <i data-lucide="plus"></i>
+            Add Your First Task
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Kids Tab -->
+  <div class="tab-content" id="kids-content">
+    <div class="tab-header">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-semibold">
+          <i data-lucide="users"></i>
+          Assigned Children
+        </h3>
+        <button class="btn btn-primary" onclick="openAssignModal()">
+          <i data-lucide="user-plus"></i>
+          Assign Child
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        {% if kids %}
+        <div class="kids-grid">
+          {% for kid in kids %}
+          <div class="kid-card">
+            <div class="kid-avatar">
+              <i data-lucide="user"></i>
+            </div>
+            <div class="kid-info">
+              <h4 class="kid-name">
+                <a href="{{ url_for('child_detail', concept_id=concept.id, child_id=kid.id) }}">
+                  {{ kid.name }}
+                </a>
+              </h4>
+              <p class="kid-email">{{ kid.email }}</p>
+            </div>
+            <div class="kid-actions">
+              <button class="btn btn-primary btn-sm" onclick="openKidModal('{{ kid.id }}')">
+                <i data-lucide="eye"></i>
+                View Details
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="confirmRemoveChild('{{ kid.id }}', '{{ kid.name }}')">
+                <i data-lucide="user-minus"></i>
+                Remove
+              </button>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">
+            <i data-lucide="users"></i>
+          </div>
+          <h3>No children assigned</h3>
+          <p>Assign children to this concept to start tracking their progress.</p>
+          <button class="btn btn-primary" onclick="openAssignModal()">
+            <i data-lucide="user-plus"></i>
+            Assign First Child
+          </button>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Assign Child Modal -->
+    <div id="assignModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Assign Child to Concept</h3>
+          <button class="modal-close" onclick="closeAssignModal()">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="text-center">
+            <div class="empty-icon" style="margin-bottom: 1rem;">
+              <i data-lucide="qr-code"></i>
+            </div>
+            <h4 style="margin-bottom: 0.5rem;">Share this code with children</h4>
+            <p style="color: var(--text-light); margin-bottom: 1.5rem;">Children can use this code in their mobile app
+              to join this concept</p>
+            <div
+              style="background: var(--background); border: 2px solid var(--borders); border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 1.5rem;">
+              <div style="font-size: 2rem; font-weight: 700; color: var(--primary); letter-spacing: 0.1em;"
+                id="concept-code-text">{{ concept.code }}</div>
+            </div>
+            <button class="btn btn-primary" id="copy-button" onclick="copyConceptCode()">
+              <i data-lucide="copy"></i>
+              Copy Code
+            </button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" onclick="closeAssignModal()">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kid Details Modal -->
+    <div id="kidModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Child Details</h3>
+          <button class="modal-close" onclick="closeKidModal()">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="kid-details">
+            <div class="detail-item">
+              <span class="detail-label">Name:</span>
+              <span id="kid-name"></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Email:</span>
+              <span id="kid-email"></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Age:</span>
+              <span id="kid-age"></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Gender:</span>
+              <span id="kid-gender"></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">UI Mode:</span>
+              <span id="kid-ui-mode"></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Conditions:</span>
+              <span id="kid-conditions"></span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" onclick="closeKidModal()">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Remove Child Confirmation Modal -->
+    <div id="removeChildModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Remove Child from Concept</h3>
+          <button class="modal-close" onclick="closeRemoveChildModal()">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="text-center">
+            <div class="warning-icon" style="margin-bottom: 1rem;">
+              <i data-lucide="alert-triangle" style="width: 3rem; height: 3rem; color: var(--warning);"></i>
+            </div>
+            <h4 style="margin-bottom: 0.5rem; color: var(--primary);">Are you sure?</h4>
+            <p style="color: var(--text-light); margin-bottom: 1.5rem;">
+              This will remove <strong id="remove-child-name"></strong> from the concept "<strong>{{ concept.name
+                }}</strong>".
+            </p>
+            <div
+              style="background: var(--background); border: 1px solid var(--borders); border-radius: 0.5rem; padding: 1rem; margin-bottom: 1.5rem;">
+              <p style="font-size: 0.875rem; color: var(--text-light); margin: 0;">
+                <i data-lucide="info" style="width: 1rem; height: 1rem; margin-right: 0.5rem;"></i>
+                The child can rejoin this concept later using the concept code: <strong>{{ concept.code }}</strong>
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" onclick="closeRemoveChildModal()">Cancel</button>
+          <button class="btn btn-danger" id="confirmRemoveBtn" onclick="removeChildFromConcept()">
+            <i data-lucide="user-minus"></i>
+            Remove Child
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analysis Tab -->
+  <div class="tab-content" id="analysis-content">
+    <div class="tab-header">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-semibold">
+          <i data-lucide="bar-chart-3"></i>
+          Progress Analysis
+        </h3>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6">
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-4 gap-4">
+        <div class="stat-card">
+          <div class="stat-icon success">
+            <i data-lucide="check-circle"></i>
+          </div>
+          <div class="stat-content">
+            <h4 class="stat-number">{{ analysis_data.completed or 0 }}</h4>
+            <p class="stat-label">Completed Tasks</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon warning">
+            <i data-lucide="clock"></i>
+          </div>
+          <div class="stat-content">
+            <h4 class="stat-number">{{ analysis_data.pending or 0 }}</h4>
+            <p class="stat-label">Pending Tasks</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon info">
+            <i data-lucide="users"></i>
+          </div>
+          <div class="stat-content">
+            <h4 class="stat-number">{{ kids|length }}</h4>
+            <p class="stat-label">Assigned Children</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon primary">
+            <i data-lucide="target"></i>
+          </div>
+          <div class="stat-content">
+            <h4 class="stat-number">{{ tasks|length }}</h4>
+            <p class="stat-label">Total Tasks</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart Card -->
+      <div class="card">
+        <div class="card-header">
+          <h4 class="card-title">Task Completion Overview</h4>
+          <p class="text-sm text-text-light">Visual breakdown of task progress</p>
+        </div>
+        <div class="card-body">
+          <div class="chart-container">
+            <div class="chart-wrapper">
+              <canvas id="completionChart"></canvas>
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item">
+                <span class="legend-color" style="background: var(--success);"></span>
+                <span>Completed ({{ analysis_data.completed or 0 }})</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color" style="background: var(--warning);"></span>
+                <span>Pending ({{ analysis_data.pending or 0 }})</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supa AI Tab -->
+  <div class="tab-content" id="supa-content">
+    <div class="tab-header">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-semibold">
+          <i data-lucide="bot"></i>
+          Supa AI
+        </h3>
+        <div>
+          <button class="btn btn-primary" onclick="getAISuggestion()">
+            <i data-lucide="sparkles"></i>
+            AI Suggestion
+          </button>
+          <button class="btn btn-outline" onclick="openSupaAIModal()">
+            <i data-lucide="bot"></i>
+            Supa AI Plan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h4 class="card-title">Talk with Supa</h4>
+        <p class="text-sm text-text-light">Ask Supa AI about tasks, kids, or get suggestions</p>
+      </div>
+      <div class="card-body">
+        <div class="chat-container">
+          <div id="chat-messages" class="chat-messages"></div>
+          <div class="chat-input">
+            <textarea id="chat-input" class="form-textarea" rows="2" placeholder="Ask Supa AI something..."></textarea>
+            <button class="btn btn-primary" onclick="sendChatMessage()">
+              <i data-lucide="send"></i>
+              Send
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Suggestion Modal -->
+    <div id="aiSuggestionModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">AI Task Time Suggestion</h3>
+          <button class="modal-close" onclick="closeAISuggestionModal()">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div id="ai-loader" class="loader-container">
+            <div class="loader"></div>
+            <p>Loading AI suggestion...</p>
+          </div>
+          <div id="ai-error" class="error-message" style="display: none;">
+            <i data-lucide="alert-circle"></i>
+            <span id="ai-error-text"></span>
+          </div>
+          <div id="ai-suggestion-content" class="ai-suggestion" style="display: none;">
+            <div class="detail-item">
+              <span class="detail-label">Task:</span>
+              <span id="ai-task-title"></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Current Time:</span>
+              <span id="ai-task-time"></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Suggested Time:</span>
+              <span id="ai-new-time"></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Suggestion:</span>
+              <span id="ai-suggestion"></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Reason:</span>
+              <span id="ai-reason"></span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="accept-ai-button" class="btn btn-primary" style="display: none;" onclick="acceptAISuggestion()">
+            <i data-lucide="check"></i>
+            Accept AI
+          </button>
+          <button class="btn btn-outline" onclick="closeAISuggestionModal()">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Supa AI Plan Modal -->
+    <div id="supaAIModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Supa AI Timetable Planner</h3>
+          <button class="modal-close" onclick="closeSupaAIModal()">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">
+              <i data-lucide="message-square"></i>
+              Additional Notes (optional)
+            </label>
+            <textarea id="supaAIContent" class="form-textarea" rows="3"
+              placeholder="Describe constraints, preferences, or context..."></textarea>
+          </div>
+          <div id="supa-ai-loader" class="loader-container" style="display:none;">
+            <div class="loader"></div>
+            <p>Generating plan...</p>
+          </div>
+          <div id="supa-ai-error" class="error-message" style="display: none;">
+            <i data-lucide="alert-circle"></i>
+            <span id="supa-ai-error-text"></span>
+          </div>
+          <div id="supa-ai-plan" style="display:none;">
+            <div class="detail-item">
+              <span class="detail-label">Summary:</span>
+              <span id="supa-plan-summary"></span>
+            </div>
+            <div class="ai-suggestion" id="supa-plan-changes"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="supa-ai-accept" class="btn btn-primary" style="display:none;" onclick="acceptSupaAIPlan()">
+            <i data-lucide="check"></i>
+            Accept
+          </button>
+          <button class="btn btn-outline" onclick="closeSupaAIModal()">Close</button>
+          <button id="supa-ai-generate" class="btn btn-primary" onclick="generateSupaAIPlan()">
+            <i data-lucide="sparkles"></i>
+            Generate
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Concept Header */
+  .concept-header {
+    margin-bottom: 2rem;
+  }
+
+  .concept-icon {
+    width: 4rem;
+    height: 4rem;
+    background: linear-gradient(135deg, var(--accent), #F59E0B);
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+  }
+
+  .concept-icon i {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 1rem;
+  }
+
+  /* Tab Navigation */
+  .tab-container {
+    margin-bottom: 2rem;
+  }
+
+  .tab-nav {
+    display: flex;
+    background: var(--white);
+    border-radius: 0.75rem;
+    padding: 0.25rem;
+    border: 1px solid var(--borders);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  .tab-button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
+    border: none;
+    background: none;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    color: var(--text-light);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .tab-button:hover {
+    color: var(--secondary);
+    background: rgba(79, 70, 229, 0.05);
+  }
+
+  .tab-button.active {
+    background: var(--secondary);
+    color: var(--white);
+    box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
+  }
+
+  .tab-button i {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .tab-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: inherit;
+    padding: 0.125rem 0.5rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-left: 0.25rem;
+  }
+
+  .tab-button.active .tab-badge {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .tab-button:not(.active) .tab-badge {
+    background: var(--borders);
+    color: var(--text-light);
+  }
+
+  /* Tab Content */
+  .tab-content-container {
+    position: relative;
+  }
+
+  .tab-content {
+    display: none;
+  }
+
+  .tab-content.active {
+    display: block;
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Form Styles */
+  .concept-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .form-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--primary);
+    font-size: 0.875rem;
+  }
+
+  .form-label i {
+    width: 1rem;
+    height: 1rem;
+    color: var(--text-light);
+  }
+
+  .form-input,
+  .form-textarea {
+    padding: 0.875rem 1rem;
+    border: 2px solid var(--borders);
+    border-radius: 0.75rem;
+    font-size: 0.9375rem;
+    transition: all 0.3s ease;
+    background: var(--white);
+    font-family: inherit;
+  }
+
+  .form-input:focus,
+  .form-textarea:focus {
+    outline: none;
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  }
+
+  .form-textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 1rem;
+    padding-top: 1rem;
+  }
+
+  /* Tab Header */
+  .tab-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .current-time-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(79, 70, 229, 0.1);
+    color: var(--secondary);
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: 1px solid rgba(79, 70, 229, 0.2);
+  }
+
+  .current-time-indicator i {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .task-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .task-card {
+    background: var(--white);
+    border: 1px solid var(--borders);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .task-card:hover {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+  }
+
+  .task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+  }
+
+  .task-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin: 0;
+  }
+
+  .task-time {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .time-info {
+    font-size: 0.875rem;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .time-info i {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .task-description {
+    color: var(--text-light);
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+  }
+
+  .no-description {
+    color: var(--borders);
+    font-style: italic;
+    font-size: 0.875rem;
+  }
+
+  .task-actions {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .inline-form {
+    display: inline;
+  }
+
+  /* Time Period Sections */
+  .time-period-section {
+    margin-bottom: 2rem;
+  }
+
+  .time-period-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding: 1rem 1.5rem;
+    border-radius: 0.75rem;
+    border-left: 4px solid;
+  }
+
+  .time-period-header.morning {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.05));
+    border-left-color: #F59E0B;
+  }
+
+  .time-period-header.afternoon {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.05));
+    border-left-color: #EF4444;
+  }
+
+  .time-period-header.evening {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(79, 70, 229, 0.05));
+    border-left-color: #6366F1;
+  }
+
+  .time-period-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+  }
+
+  .time-period-header.morning .time-period-icon {
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+  }
+
+  .time-period-header.afternoon .time-period-icon {
+    background: linear-gradient(135deg, #EF4444, #DC2626);
+  }
+
+  .time-period-header.evening .time-period-icon {
+    background: linear-gradient(135deg, #6366F1, #4F46E5);
+  }
+
+  .time-period-icon i {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .time-period-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin: 0;
+    flex: 1;
+  }
+
+  .task-count {
+    background: rgba(255, 255, 255, 0.8);
+    color: var(--text-light);
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: 1px solid var(--borders);
+  }
+
+  /* Task Card Time Period Indicators */
+  .task-card.morning {
+    border-left: 4px solid #F59E0B;
+  }
+
+  .task-card.afternoon {
+    border-left: 4px solid #EF4444;
+  }
+
+  .task-card.evening {
+    border-left: 4px solid #6366F1;
+  }
+
+  .task-card.morning:hover {
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.15);
+  }
+
+  .task-card.afternoon:hover {
+    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.15);
+  }
+
+  .task-card.evening:hover {
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.15);
+  }
+
+  /* Kids Grid */
+  .kids-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .kid-card {
+    background: var(--white);
+    border: 1px solid var(--borders);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .kid-card:hover {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+  }
+
+  .kid-avatar {
+    width: 3rem;
+    height: 3rem;
+    background: linear-gradient(135deg, var(--secondary), #6366F1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    margin-bottom: 0.5rem;
+  }
+
+  .kid-avatar i {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .kid-info {
+    flex: 1;
+  }
+
+  .kid-name {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .kid-name a {
+    color: var(--primary);
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .kid-name a:hover {
+    color: var(--secondary);
+  }
+
+  .kid-email {
+    color: var(--text-light);
+    margin: 0;
+    font-size: 0.875rem;
+  }
+
+  .kid-actions {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  /* Modal Styles */
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+
+  .modal-content {
+    background: var(--white);
+    border-radius: 0.75rem;
+    max-width: 500px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--borders);
+  }
+
+  .modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+    color: var(--text-light);
+  }
+
+  .modal-close i {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .modal-body {
+    padding: 1.5rem;
+  }
+
+  .ai-suggestion,
+  .kid-details {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .detail-item {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .detail-label {
+    font-weight: 600;
+    color: var(--primary);
+    width: 100px;
+  }
+
+  .modal-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--borders);
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+
+  /* Loader Styles */
+  .loader-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 2rem;
+  }
+
+  .loader {
+    border: 4px solid var(--borders);
+    border-top: 4px solid var(--secondary);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Error Message Styles */
+  .error-message {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--danger);
+    background: rgba(239, 68, 68, 0.1);
+    padding: 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .error-message i {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* Stats Cards */
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--borders);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.3s ease;
+  }
+
+  .stat-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transform: translateY(-1px);
+  }
+
+  .stat-icon {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+  }
+
+  .stat-icon.success {
+    background: var(--success);
+  }
+
+  .stat-icon.warning {
+    background: var(--warning);
+  }
+
+  .stat-icon.info {
+    background: var(--info);
+  }
+
+  .stat-icon.primary {
+    background: var(--secondary);
+  }
+
+  .stat-icon i {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .stat-content {
+    flex: 1;
+  }
+
+  .stat-content .stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+
+  .stat-content .stat-label {
+    color: var(--text-light);
+    font-size: 0.875rem;
+    margin: 0;
+  }
+
+  /* Chart Container */
+  .chart-container {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .chart-wrapper {
+    flex: 1;
+    max-width: 300px;
+    margin: 0 auto;
+  }
+
+  .chart-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .legend-color {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 0.25rem;
+  }
+
+  /* Chat Styles */
+  .chat-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .chat-messages {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 1rem;
+    border: 1px solid var(--borders);
+    border-radius: 0.75rem;
+    background: var(--white);
+  }
+
+  .chat-message {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border-radius: 0.5rem;
+  }
+
+  .chat-message.user {
+    background: var(--secondary);
+    color: var(--white);
+    margin-left: 2rem;
+  }
+
+  .chat-message.ai {
+    background: var(--background);
+    border: 1px solid var(--borders);
+    margin-right: 2rem;
+  }
+
+  .chat-input {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+  }
+
+  .chat-input textarea {
+    flex: 1;
+  }
+
+  /* Empty State */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+
+  .empty-icon {
+    width: 4rem;
+    height: 4rem;
+    background: var(--background);
+    border: 2px solid var(--borders);
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    color: var(--text-light);
+  }
+
+  .empty-icon i {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .empty-state h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-state p {
+    color: var(--text-light);
+    margin-bottom: 1.5rem;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Button Sizes */
+  .btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+  }
+
+  .btn-success {
+    background: var(--success) !important;
+    border-color: var(--success) !important;
+    color: white !important;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .concept-header .flex {
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .tab-nav {
+      flex-wrap: wrap;
+    }
+
+    .tab-button {
+      min-width: 0;
+    }
+
+    .tab-header .flex {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .current-time-indicator {
+      order: -1;
+      align-self: stretch;
+      justify-content: center;
+    }
+
+    .task-grid,
+    .kids-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .grid-cols-4 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .chart-container {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .form-actions,
+    .chat-input {
+      flex-direction: column;
+    }
+
+    .time-period-header {
+      flex-direction: column;
+      text-align: center;
+      gap: 0.75rem;
+    }
+
+    .time-period-title {
+      font-size: 1rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .grid-cols-4 {
+      grid-template-columns: 1fr;
+    }
+
+    .tab-nav {
+      padding: 0.125rem;
+    }
+
+    .tab-button {
+      padding: 0.75rem 0.5rem;
+      font-size: 0.875rem;
+    }
+  }
+</style>
+
+<script>
+  // Tab functionality
+  document.addEventListener('DOMContentLoaded', function () {
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    tabButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const tabName = button.getAttribute('data-tab');
+
+        // Remove active class from all tabs and content
+        tabButtons.forEach(btn => btn.classList.remove('active'));
+        tabContents.forEach(content => content.classList.remove('active'));
+
+        // Add active class to clicked tab and corresponding content
+        button.classList.add('active');
+        document.getElementById(tabName + '-content').classList.add('active');
+      });
+    });
+
+    // Check URL fragment and switch to appropriate tab
+    const urlFragment = window.location.hash.substring(1); // Remove the # symbol
+    if (urlFragment && ['details', 'tasks', 'kids', 'analysis', 'supa'].includes(urlFragment)) {
+      // Remove active class from all tabs and content
+      tabButtons.forEach(btn => btn.classList.remove('active'));
+      tabContents.forEach(content => content.classList.remove('active'));
+
+      // Add active class to the specified tab
+      const targetButton = document.querySelector(`[data-tab="${urlFragment}"]`);
+      const targetContent = document.getElementById(urlFragment + '-content');
+
+      if (targetButton && targetContent) {
+        targetButton.classList.add('active');
+        targetContent.classList.add('active');
+      }
+    }
+
+    // Initialize Chart.js
+    const ctx = document.getElementById('completionChart');
+    if (ctx) {
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Completed', 'Pending'],
+          datasets: [{
+            data: [{{ analysis_data.completed or 0 }}, {{ analysis_data.pending or 0 }}],
+        backgroundColor: ['#10B981', '#F59E0B'],
+        borderWidth: 0,
+        cutout: '60%'
+      }]
+        },
+    options: {
+      responsive: true,
+        maintainAspectRatio: true,
+          plugins: {
+        legend: {
+          display: false
+        },
+        tooltip: {
+          backgroundColor: 'rgba(17, 24, 39, 0.9)',
+            titleColor: '#F9FAFB',
+              bodyColor: '#F9FAFB',
+                cornerRadius: 8,
+                  displayColors: false
+        }
+      }
+    }
+  });
+    }
+
+  // Initialize Lucide icons
+  lucide.createIcons();
+  });
+
+  // Modal functions
+  function openAssignModal() {
+    document.getElementById('assignModal').style.display = 'flex';
+  }
+
+  function closeAssignModal() {
+    document.getElementById('assignModal').style.display = 'none';
+  }
+
+  function copyConceptCode() {
+    const codeText = document.getElementById('concept-code-text').textContent;
+    navigator.clipboard.writeText(codeText).then(() => {
+      const button = document.getElementById('copy-button');
+      const originalText = button.innerHTML;
+      button.innerHTML = '<i data-lucide="check"></i> Copied!';
+      button.classList.add('btn-success');
+      setTimeout(() => {
+        button.innerHTML = originalText;
+        button.classList.remove('btn-success');
+        lucide.createIcons();
+      }, 2000);
+    });
+  }
+
+  // Kid details modal
+  const kidData = {
+    {% for kid in kids %}
+  '{{ kid.id }}': {
+    name: '{{ kid.name }}',
+      email: '{{ kid.email }}',
+        age: '{{ kid.age or "N/A" }}',
+          gender: '{{ kid.gender or "N/A" }}',
+            ui_mode: '{{ kid.ui_mode or "N/A" }}',
+              conditions: '{{ kid.conditions|join(", ") if kid.conditions else "None" }}'
+  } {% if not loop.last %}, {% endif %}
+  {% endfor %}
+  };
+
+  function openKidModal(kidId) {
+    const kid = kidData[kidId];
+    if (kid) {
+      document.getElementById('kid-name').textContent = kid.name;
+      document.getElementById('kid-email').textContent = kid.email;
+      document.getElementById('kid-age').textContent = kid.age;
+      document.getElementById('kid-gender').textContent = kid.gender;
+      document.getElementById('kid-ui-mode').textContent = kid.ui_mode;
+      document.getElementById('kid-conditions').textContent = kid.conditions;
+      document.getElementById('kidModal').style.display = 'flex';
+    }
+  }
+
+  function closeKidModal() {
+    document.getElementById('kidModal').style.display = 'none';
+  }
+
+  // Remove child functionality
+  let childToRemove = null;
+
+  function confirmRemoveChild(childId, childName) {
+    childToRemove = childId;
+    document.getElementById('remove-child-name').textContent = childName;
+    document.getElementById('removeChildModal').style.display = 'flex';
+  }
+
+  function closeRemoveChildModal() {
+    document.getElementById('removeChildModal').style.display = 'none';
+    childToRemove = null;
+  }
+
+  function removeChildFromConcept() {
+    if (!childToRemove) return;
+
+    const confirmBtn = document.getElementById('confirmRemoveBtn');
+    const originalText = confirmBtn.innerHTML;
+    confirmBtn.innerHTML = '<div class="loader" style="width: 16px; height: 16px; margin: 0;"></div> Removing...';
+    confirmBtn.disabled = true;
+
+    fetch('{{ url_for("remove_child_from_concept", concept_id=concept.id) }}', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ child_id: childToRemove })
+    })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          // Close modal and reload page to show updated list
+          closeRemoveChildModal();
+          location.reload();
+        } else {
+          alert('Error removing child: ' + (data.error || 'Unknown error'));
+          confirmBtn.innerHTML = originalText;
+          confirmBtn.disabled = false;
+        }
+      })
+      .catch(error => {
+        alert('Error removing child: ' + error.message);
+        confirmBtn.innerHTML = originalText;
+        confirmBtn.disabled = false;
+      });
+  }
+
+  // AI Suggestion Modal
+  let currentTaskId = null;
+
+  function getAISuggestion() {
+    // Show modal with loader
+    document.getElementById('aiSuggestionModal').style.display = 'flex';
+    document.getElementById('ai-loader').style.display = 'flex';
+    document.getElementById('ai-suggestion-content').style.display = 'none';
+    document.getElementById('ai-error').style.display = 'none';
+    document.getElementById('accept-ai-button').style.display = 'none';
+
+    fetch('{{ url_for("ai_task_suggestion", concept_id=concept.id) }}')
+      .then(response => response.json())
+      .then(data => {
+        document.getElementById('ai-loader').style.display = 'none';
+        if (data.error) {
+          document.getElementById('ai-error-text').textContent = data.error;
+          document.getElementById('ai-error').style.display = 'flex';
+          return;
+        }
+        currentTaskId = data.task_id;
+        document.getElementById('ai-task-title').textContent = data.task_title;
+        document.getElementById('ai-task-time').textContent = data.current_time;
+        document.getElementById('ai-new-time').textContent = data.new_time;
+        document.getElementById('ai-suggestion').textContent = data.suggestion;
+        document.getElementById('ai-reason').textContent = data.reason;
+        document.getElementById('ai-suggestion-content').style.display = 'flex';
+        document.getElementById('accept-ai-button').style.display = 'inline-flex';
+      })
+      .then(() => {
+        lucide.createIcons();
+      })
+      .catch(error => {
+        document.getElementById('ai-loader').style.display = 'none';
+        document.getElementById('ai-error-text').textContent = 'Error fetching AI suggestion: ' + error.message;
+        document.getElementById('ai-error').style.display = 'flex';
+      });
+  }
+
+  function acceptAISuggestion() {
+    if (!currentTaskId) {
+      document.getElementById('ai-error-text').textContent = 'No task selected for update';
+      document.getElementById('ai-error').style.display = 'flex';
+      document.getElementById('ai-suggestion-content').style.display = 'none';
+      document.getElementById('accept-ai-button').style.display = 'none';
+      return;
+    }
+
+    const newTime = document.getElementById('ai-new-time').textContent;
+    const [new_start_time, new_end_time] = newTime.split(' - ');
+
+    fetch('{{ url_for("accept_ai_suggestion", concept_id=concept.id, task_id="") }}' + currentTaskId, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ new_start_time, new_end_time })
+    })
+      .then(response => response.json())
+      .then(data => {
+        if (data.error) {
+          document.getElementById('ai-error-text').textContent = data.error;
+          document.getElementById('ai-error').style.display = 'flex';
+          document.getElementById('ai-suggestion-content').style.display = 'none';
+          document.getElementById('accept-ai-button').style.display = 'none';
+          return;
+        }
+        document.getElementById('ai-suggestion-content').innerHTML = `
+          <div class="detail-item">
+            <span class="detail-label">Status:</span>
+            <span>Task time updated successfully!</span>
+          </div>
+        `;
+        document.getElementById('ai-suggestion-content').style.display = 'flex';
+        document.getElementById('accept-ai-button').style.display = 'none';
+        setTimeout(() => location.reload(), 2000); // Refresh to show updated task times
+      })
+      .catch(error => {
+        document.getElementById('ai-error-text').textContent = 'Error accepting AI suggestion: ' + error.message;
+        document.getElementById('ai-error').style.display = 'flex';
+        document.getElementById('ai-suggestion-content').style.display = 'none';
+        document.getElementById('accept-ai-button').style.display = 'none';
+      });
+  }
+
+  function closeAISuggestionModal() {
+    document.getElementById('aiSuggestionModal').style.display = 'none';
+    document.getElementById('ai-loader').style.display = 'none';
+    document.getElementById('ai-suggestion-content').style.display = 'none';
+    document.getElementById('ai-error').style.display = 'none';
+    document.getElementById('accept-ai-button').style.display = 'none';
+    currentTaskId = null;
+  }
+
+  // Supa AI Plan
+  let supaAIPlan = null;
+
+  function openSupaAIModal() {
+    document.getElementById('supaAIModal').style.display = 'flex';
+    document.getElementById('supa-ai-error').style.display = 'none';
+    document.getElementById('supa-ai-plan').style.display = 'none';
+    document.getElementById('supa-ai-loader').style.display = 'none';
+    document.getElementById('supa-ai-accept').style.display = 'none';
+    document.getElementById('supa-ai-generate').style.display = 'inline-flex';
+  }
+
+  function closeSupaAIModal() {
+    document.getElementById('supaAIModal').style.display = 'none';
+  }
+
+  function generateSupaAIPlan() {
+    const content = document.getElementById('supaAIContent').value;
+    document.getElementById('supa-ai-error').style.display = 'none';
+    document.getElementById('supa-ai-plan').style.display = 'none';
+    document.getElementById('supa-ai-loader').style.display = 'flex';
+    document.getElementById('supa-ai-generate').style.display = 'none';
+    document.getElementById('supa-ai-accept').style.display = 'none';
+
+    fetch('{{ url_for("supa_ai_plan", concept_id=concept.id) }}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content })
+    })
+      .then(r => r.json())
+      .then(data => {
+        document.getElementById('supa-ai-loader').style.display = 'none';
+        if (data.error) {
+          document.getElementById('supa-ai-error-text').textContent = data.error;
+          document.getElementById('supa-ai-error').style.display = 'flex';
+          document.getElementById('supa-ai-generate').style.display = 'inline-flex';
+          return;
+        }
+        supaAIPlan = data;
+        document.getElementById('supa-plan-summary').textContent = data.plan_summary || '';
+        const container = document.getElementById('supa-plan-changes');
+        container.innerHTML = '';
+        (data.changes || []).forEach((ch, index) => {
+          const el = document.createElement('div');
+          el.className = 'detail-item';
+          const timeText = `${ch.start_time || ''} - ${ch.end_time || ''}`.trim();
+          el.innerHTML = `
+          <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
+            <input type="checkbox" id="task-${index}" checked style="margin-top: 0.25rem;">
+            <div style="flex: 1;">
+              <div><strong>${(ch.action || '').toUpperCase()}</strong> — ${ch.title || '(no title)'} ${timeText ? '(' + timeText + ')' : ''}</div>
+              <div class="text-sm" style="color: var(--text-light)">${ch.description || ''}</div>
+              <div class="text-sm"><strong>Reason:</strong> ${ch.reason || ''}</div>
+              ${ch.task_id ? `<div class="text-xs" style="color: var(--text-light)">Task ID: ${ch.task_id}</div>` : ''}
+            </div>
+          </div>`;
+          container.appendChild(el);
+        });
+        document.getElementById('supa-ai-plan').style.display = 'block';
+        document.getElementById('supa-ai-accept').style.display = 'inline-flex';
+      })
+      .then(() => {
+        lucide.createIcons();
+      })
+      .catch(err => {
+        document.getElementById('supa-ai-loader').style.display = 'none';
+        document.getElementById('supa-ai-error-text').textContent = 'Error generating plan: ' + err.message;
+        document.getElementById('supa-ai-error').style.display = 'flex';
+        document.getElementById('supa-ai-generate').style.display = 'inline-flex';
+      });
+  }
+
+  function acceptSupaAIPlan() {
+    if (!supaAIPlan || !Array.isArray(supaAIPlan.changes)) {
+      document.getElementById('supa-ai-error-text').textContent = 'No plan loaded to accept';
+      document.getElementById('supa-ai-error').style.display = 'flex';
+      return;
+    }
+
+    // Show loader and disable button
+    const acceptBtn = document.getElementById('supa-ai-accept');
+    acceptBtn.innerHTML = '<div class="loader" style="width: 20px; height: 20px; margin: 0;"></div> Applying...';
+    acceptBtn.disabled = true;
+
+    // Get selected changes only
+    const selectedChanges = supaAIPlan.changes.filter((_, index) => {
+      const checkbox = document.getElementById(`task-${index}`);
+      return checkbox && checkbox.checked;
+    });
+
+    if (selectedChanges.length === 0) {
+      document.getElementById('supa-ai-error-text').textContent = 'Please select at least one task to apply';
+      document.getElementById('supa-ai-error').style.display = 'flex';
+      acceptBtn.innerHTML = '<i data-lucide="check"></i> Accept';
+      acceptBtn.disabled = false;
+      lucide.createIcons();
+      return;
+    }
+
+    fetch('{{ url_for("supa_ai_accept", concept_id=concept.id) }}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ changes: selectedChanges })
+    })
+      .then(r => r.json())
+      .then(data => {
+        if (data.error) {
+          document.getElementById('supa-ai-error-text').textContent = data.error;
+          document.getElementById('supa-ai-error').style.display = 'flex';
+          acceptBtn.innerHTML = '<i data-lucide="check"></i> Accept';
+          acceptBtn.disabled = false;
+          lucide.createIcons();
+          return;
+        }
+        document.getElementById('supa-plan-summary').textContent = `Applied: ${data.updated} updated, ${data.added} added, ${data.skipped} skipped`;
+        setTimeout(() => location.reload(), 1500);
+      })
+      .catch(err => {
+        document.getElementById('supa-ai-error-text').textContent = 'Error applying plan: ' + err.message;
+        document.getElementById('supa-ai-error').style.display = 'flex';
+        acceptBtn.innerHTML = '<i data-lucide="check"></i> Accept';
+        acceptBtn.disabled = false;
+        lucide.createIcons();
+      });
+  }
+
+  // Chat functionality
+  function sendChatMessage() {
+    const input = document.getElementById('chat-input');
+    const query = input.value.trim();
+    if (!query) return;
+
+    const messages = document.getElementById('chat-messages');
+    const userMessage = document.createElement('div');
+    userMessage.className = 'chat-message user';
+    userMessage.textContent = query;
+    messages.appendChild(userMessage);
+    input.value = '';
+
+    const aiMessage = document.createElement('div');
+    aiMessage.className = 'chat-message ai';
+    aiMessage.innerHTML = '<div class="loader-container"><div class="loader"></div><p>Loading...</p></div>';
+    messages.appendChild(aiMessage);
+    messages.scrollTop = messages.scrollHeight;
+
+    fetch('{{ url_for("supa_chat", concept_id=concept.id) }}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query })
+    })
+      .then(r => r.json())
+      .then(data => {
+        aiMessage.innerHTML = '';
+        if (data.error) {
+          aiMessage.innerHTML = `<div class="error-message"><i data-lucide="alert-circle"></i>${data.error}</div>`;
+        } else {
+          aiMessage.textContent = data.response;
+        }
+      })
+      .then(() => {
+        lucide.createIcons();
+        messages.scrollTop = messages.scrollHeight;
+      })
+      .catch(err => {
+        aiMessage.innerHTML = `<div class="error-message"><i data-lucide="alert-circle"></i>Error: ${err.message}</div>`;
+        lucide.createIcons();
+        messages.scrollTop = messages.scrollHeight;
+      });
+  }
+
+  // Handle Enter key in chat input
+  document.getElementById('chat-input').addEventListener('keypress', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendChatMessage();
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,797 @@
+{% extends 'base.html' %}
+{% block title %}Edit Task{% endblock %}
+{% block content %}
+<!-- Breadcrumb Navigation -->
+<nav class="breadcrumb-nav mb-6">
+    <div class="breadcrumb-container">
+        <a href="{{ url_for('dashboard') }}" class="breadcrumb-item">
+            <i data-lucide="home"></i>
+            Dashboard
+        </a>
+        <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+        <a href="{{ url_for('concept_detail', concept_id=concept_id) }}" class="breadcrumb-item">
+            <i data-lucide="lightbulb"></i>
+            Concept
+        </a>
+        <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+        <span class="breadcrumb-current">
+            <i data-lucide="edit"></i>
+            Edit Task
+        </span>
+    </div>
+</nav>
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-4">
+            <div class="page-icon">
+                <i data-lucide="edit"></i>
+            </div>
+            <div>
+                <h1 class="text-3xl font-bold text-primary mb-1">Edit Task</h1>
+                <p class="text-text-light">Update the details of your task</p>
+            </div>
+        </div>
+        <a href="{{ url_for('concept_detail', concept_id=concept_id) }}#tasks" class="btn btn-outline">
+            <i data-lucide="arrow-left"></i>
+            Back to Tasks
+        </a>
+    </div>
+</div>
+
+<!-- Main Form Card -->
+<div class="form-container">
+    <div class="card form-card">
+        <div class="card-header">
+            <div class="header-content">
+                <div class="header-icon">
+                    <i data-lucide="edit-2"></i>
+                </div>
+                <div>
+                    <h3 class="card-title">Task Details</h3>
+                    <p class="text-sm text-text-light">Update the task's information and schedule</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <form method="post" class="task-form">
+                <!-- Task Title -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i data-lucide="type"></i>
+                        Task Title
+                    </label>
+                    <input type="text" name="title" class="form-input" value="{{ task.title }}"
+                        placeholder="Enter a clear, descriptive title for your task" required autocomplete="off">
+                    <div class="form-help">
+                        <i data-lucide="info"></i>
+                        Choose a title that clearly describes the task's purpose
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i data-lucide="align-left"></i>
+                        Description (optional)
+                    </label>
+                    <textarea name="description" class="form-textarea" rows="4"
+                        placeholder="Describe the task, its goals, and requirements (optional)...">{{ task.description }}</textarea>
+                    <div class="form-help">
+                        <i data-lucide="info"></i>
+                        Provide a short but clear description of what the task entails (optional)
+                    </div>
+                </div>
+
+                <!-- Start and End Time -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i data-lucide="clock"></i>
+                        Task Timing
+                    </label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <input type="time" name="start_time" class="form-input" value="{{ task.start_time }}"
+                                placeholder="Start Time" required>
+                            <div class="form-help">
+                                <i data-lucide="info"></i>
+                                Set the start time for the task
+                            </div>
+                        </div>
+                        <div>
+                            <input type="time" name="end_time" class="form-input" value="{{ task.end_time }}"
+                                placeholder="End Time" required>
+                            <div class="form-help">
+                                <i data-lucide="info"></i>
+                                Set the end time for the task
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Repetition -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i data-lucide="repeat"></i>
+                        Repetition
+                    </label>
+                    <select name="repetition" class="form-input">
+                        <option value="daily" {% if task.repetition=='daily' %}selected{% endif %}>Daily</option>
+                        <option value="weekly" {% if task.repetition=='weekly' %}selected{% endif %}>Weekly</option>
+                        <option value="custom" {% if task.repetition=='custom' %}selected{% endif %}>Custom</option>
+                    </select>
+                    <div class="form-help">
+                        <i data-lucide="info"></i>
+                        Choose how often the task should repeat
+                    </div>
+                </div>
+
+                <!-- Custom Dates -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i data-lucide="calendar"></i>
+                        Custom Dates
+                        <span class="label-hint">Select specific dates for this task</span>
+                    </label>
+
+                    <!-- Quick Date Buttons -->
+                    <div class="quick-date-buttons">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="addQuickDate('today')">
+                            <i data-lucide="calendar-days"></i>
+                            Add Today
+                        </button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="addQuickDate('tomorrow')">
+                            <i data-lucide="calendar-plus"></i>
+                            Add Tomorrow
+                        </button>
+                    </div>
+
+                    <!-- Date Picker -->
+                    <div class="date-picker-container">
+                        <input type="date" id="datePicker" class="form-input date-picker" onchange="addSelectedDate()">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="addSelectedDate()">
+                            <i data-lucide="plus"></i>
+                            Add Date
+                        </button>
+                    </div>
+
+                    <!-- Selected Dates Display -->
+                    <div class="selected-dates" id="selectedDates">
+                        <div class="selected-dates-label">Selected dates:</div>
+                        <div class="date-chips" id="dateChips">
+                            <!-- Date chips will be added here dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Hidden input for form submission -->
+                    <input type="hidden" name="custom_dates" id="customDatesInput" value="{{ task.custom_dates }}">
+
+                    <div class="form-help">
+                        <i data-lucide="info"></i>
+                        Click dates to add them, or use the quick buttons for today/tomorrow
+                    </div>
+                </div>
+
+                <!-- Break Periods -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i data-lucide="pause"></i>
+                        Break Periods
+                    </label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <input type="time" name="break_start1" class="form-input"
+                                value="{{ task.break_periods[0].start if task.break_periods else '' }}"
+                                placeholder="Start">
+                            <div class="form-help">
+                                <i data-lucide="info"></i>
+                                Set the start time for the break period
+                            </div>
+                        </div>
+                        <div>
+                            <input type="time" name="break_end1" class="form-input"
+                                value="{{ task.break_periods[0].end if task.break_periods else '' }}" placeholder="End">
+                            <div class="form-help">
+                                <i data-lucide="info"></i>
+                                Set the end time for the break period
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline">
+                        <i data-lucide="arrow-left"></i>
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i data-lucide="check-circle"></i>
+                        Update Task
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quick Tips Card -->
+    <div class="tips-card card">
+        <div class="card-header">
+            <h4 class="card-title">
+                <i data-lucide="lightbulb"></i>
+                Quick Tips
+            </h4>
+        </div>
+        <div class="card-body">
+            <div class="tips-list">
+                <div class="tip-item">
+                    <div class="tip-icon">
+                        <i data-lucide="target"></i>
+                    </div>
+                    <div class="tip-content">
+                        <h5>Be Clear</h5>
+                        <p>Use a descriptive title and clear description to help students understand the task.</p>
+                    </div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-icon">
+                        <i data-lucide="clock"></i>
+                    </div>
+                    <div class="tip-content">
+                        <h5>Schedule Wisely</h5>
+                        <p>Choose realistic start and end times, considering breaks.</p>
+                    </div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-icon">
+                        <i data-lucide="repeat"></i>
+                    </div>
+                    <div class="tip-content">
+                        <h5>Use Repetition</h5>
+                        <p>Schedule recurring tasks with daily, weekly, or custom repetition.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Page Header */
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .page-icon {
+        width: 4rem;
+        height: 4rem;
+        background: linear-gradient(135deg, var(--secondary), #6366F1);
+        border-radius: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .page-icon i {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    /* Breadcrumb Navigation */
+    .breadcrumb-nav {
+        padding: 1rem 0;
+    }
+
+    .breadcrumb-container {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+    }
+
+    .breadcrumb-item {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        color: var(--text-light);
+        text-decoration: none;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .breadcrumb-item:hover {
+        color: var(--secondary);
+        background: rgba(79, 70, 229, 0.05);
+    }
+
+    .breadcrumb-item i {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    .breadcrumb-separator {
+        width: 1rem;
+        height: 1rem;
+        color: var(--borders);
+    }
+
+    .breadcrumb-current {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        color: var(--primary);
+        font-weight: 600;
+        padding: 0.5rem 0.75rem;
+        background: rgba(79, 70, 229, 0.1);
+        border-radius: 0.5rem;
+    }
+
+    .breadcrumb-current i {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    /* Custom Date Picker */
+    .quick-date-buttons {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .date-picker-container {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .date-picker {
+        flex: 1;
+        max-width: 200px;
+    }
+
+    .selected-dates {
+        background: rgba(249, 250, 251, 0.8);
+        border: 1px solid var(--borders);
+        border-radius: 0.75rem;
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .selected-dates-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 0.75rem;
+    }
+
+    .date-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        min-height: 2rem;
+        align-items: center;
+    }
+
+    .date-chip {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: linear-gradient(135deg, var(--secondary), #6366F1);
+        color: white;
+        padding: 0.5rem 0.75rem;
+        border-radius: 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    .date-chip:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(79, 70, 229, 0.3);
+    }
+
+    .date-chip-remove {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        width: 1.25rem;
+        height: 1.25rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .date-chip-remove:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    .date-chip-remove i {
+        width: 0.75rem;
+        height: 0.75rem;
+    }
+
+    .no-dates-selected {
+        color: var(--text-light);
+        font-style: italic;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .no-dates-selected i {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    /* Form Container */
+    .form-container {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* Form Card */
+    .form-card {
+        height: fit-content;
+    }
+
+    .header-content {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .header-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        background: rgba(79, 70, 229, 0.1);
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--secondary);
+    }
+
+    .header-icon i {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    /* Form Styles */
+    .task-form {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .form-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        color: var(--primary);
+        font-size: 0.875rem;
+    }
+
+    .form-label i {
+        width: 1rem;
+        height: 1rem;
+        color: var(--text-light);
+    }
+
+    .form-input,
+    .form-textarea {
+        padding: 0.875rem 1rem;
+        border: 2px solid var(--borders);
+        border-radius: 0.75rem;
+        font-size: 0.9375rem;
+        transition: all 0.3s ease;
+        background: var(--white);
+        font-family: inherit;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+        outline: none;
+        border-color: var(--secondary);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .form-textarea {
+        resize: vertical;
+        min-height: 120px;
+        line-height: 1.6;
+    }
+
+    .form-help {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        font-size: 0.8125rem;
+        color: var(--text-light);
+        background: rgba(59, 130, 246, 0.05);
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        border-left: 3px solid var(--info);
+    }
+
+    .form-help i {
+        width: 0.875rem;
+        height: 0.875rem;
+        color: var(--info);
+        margin-top: 0.125rem;
+        flex-shrink: 0;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--borders);
+    }
+
+    /* Tips Card */
+    .tips-card {
+        height: fit-content;
+        position: sticky;
+        top: 2rem;
+    }
+
+    .tips-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .tip-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .tip-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        background: linear-gradient(135deg, var(--accent), #F59E0B);
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .tip-icon i {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .tip-content h5 {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--primary);
+        margin: 0 0 0.25rem 0;
+    }
+
+    .tip-content p {
+        font-size: 0.8125rem;
+        color: var(--text-light);
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    /* Loading State */
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .form-container {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .tips-card {
+            position: static;
+            order: -1;
+        }
+
+        .page-header .flex {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .tip-item {
+            align-items: center;
+            text-align: center;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-header {
+            margin-bottom: 1rem;
+        }
+
+        .breadcrumb-container {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+<script>
+    let selectedDates = [];
+
+    // Date picker functionality
+    function addQuickDate(type) {
+        const today = new Date();
+        let targetDate;
+
+        if (type === 'today') {
+            targetDate = today;
+        } else if (type === 'tomorrow') {
+            targetDate = new Date(today);
+            targetDate.setDate(today.getDate() + 1);
+        }
+
+        const dateString = targetDate.toISOString().split('T')[0];
+        addDateToSelection(dateString);
+    }
+
+    function addSelectedDate() {
+        const datePicker = document.getElementById('datePicker');
+        const selectedDate = datePicker.value;
+
+        if (selectedDate) {
+            addDateToSelection(selectedDate);
+            datePicker.value = ''; // Clear the picker
+        }
+    }
+
+    function addDateToSelection(dateString) {
+        // Check if date is already selected
+        if (selectedDates.includes(dateString)) {
+            alert('This date is already selected.');
+            return;
+        }
+
+        // Add to array
+        selectedDates.push(dateString);
+        selectedDates.sort(); // Keep dates sorted
+
+        // Update display and hidden input
+        updateDateChipsDisplay();
+        updateHiddenInput();
+    }
+
+    function removeDateFromSelection(dateString) {
+        selectedDates = selectedDates.filter(date => date !== dateString);
+        updateDateChipsDisplay();
+        updateHiddenInput();
+    }
+
+    function updateDateChipsDisplay() {
+        const dateChips = document.getElementById('dateChips');
+
+        if (selectedDates.length === 0) {
+            dateChips.innerHTML = '<div class="no-dates-selected"><i data-lucide="calendar-x"></i>No dates selected</div>';
+        } else {
+            dateChips.innerHTML = selectedDates.map(dateString => {
+                const date = new Date(dateString + 'T00:00:00');
+                const formattedDate = date.toLocaleDateString('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+
+                return `
+                    <div class="date-chip">
+                        <span>${formattedDate}</span>
+                        <button type="button" class="date-chip-remove" onclick="removeDateFromSelection('${dateString}')" title="Remove date">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Re-initialize Lucide icons
+        lucide.createIcons();
+    }
+
+    function updateHiddenInput() {
+        const hiddenInput = document.getElementById('customDatesInput');
+        hiddenInput.value = selectedDates.join(',');
+    }
+
+    // Initialize existing dates on page load
+    function initializeExistingDates() {
+        const hiddenInput = document.getElementById('customDatesInput');
+        const existingDates = hiddenInput.value;
+
+        if (existingDates && existingDates.trim()) {
+            selectedDates = existingDates.split(',').map(date => date.trim()).filter(date => date);
+            updateDateChipsDisplay();
+        } else {
+            updateDateChipsDisplay();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // Initialize existing dates
+        initializeExistingDates();
+
+        const form = document.querySelector('.task-form');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const titleInput = form.querySelector('input[name="title"]');
+        const descriptionTextarea = form.querySelector('textarea[name="description"]');
+
+        // Form submission handling
+        form.addEventListener('submit', function (e) {
+            // Show loading state
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<div class="loading"></div>Updating task...';
+            submitBtn.disabled = true;
+
+            // Re-enable button after 5 seconds (in case of errors)
+            setTimeout(() => {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }, 5000);
+        });
+
+        // Auto-resize textarea
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = textarea.scrollHeight + 'px';
+        }
+
+        descriptionTextarea.addEventListener('input', function () {
+            autoResize(this);
+        });
+
+        // Character counter for title field
+        titleInput.addEventListener('input', function () {
+            const maxLength = 100;
+            const currentLength = this.value.length;
+
+            if (currentLength > maxLength * 0.8) {
+                this.style.borderColor = currentLength >= maxLength ? 'var(--danger)' : 'var(--warning)';
+            } else {
+                this.style.borderColor = 'var(--borders)';
+            }
+        });
+
+        // Initialize icons
+        lucide.createIcons();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">NeuroPal</string>
+    <!--
+    Strings for the NeuroPal Wear OS companion app
+    -->
+    <string name="home_screen_title">NeuroPal</string>
+    <string name="current_task_button">Current Task</string>
+    <string name="emergency_button">Emergency</string>
+    <string name="refresh_button">Refresh</string>
+    <string name="no_active_task">No active task</string>
+    <string name="complete_task_button">Complete Task</string>
+    <string name="emergency_contacts_title">Emergency Contacts</string>
+    <string name="default_emergency_number">911</string>
+    <string name="connection_error">Connection Error</string>
+    <string name="offline_mode">Offline</string>
+    <string name="welcome_message">Welcome to NeuroPal</string>
+</resources>

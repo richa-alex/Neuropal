@@ -1,0 +1,1723 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.12.3" type="baseline" client="gradle" dependencies="false" name="AGP (8.12.3)" variant="all" version="8.12.3">
+
+    <issue
+        id="MissingPermission"
+        message="Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`"
+        errorLine1="                fusedLocationClient.getCurrentLocation("
+        errorLine2="                ^">
+        <location
+            file="src/main/java/com/example/neurowear/location/LocationService.kt"
+            line="80"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="MissingPermission"
+        message="Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`"
+        errorLine1="                val lastKnownLocation = fusedLocationClient.lastLocation.await()"
+        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/location/LocationService.kt"
+            line="106"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="DefaultLocale"
+        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
+        errorLine1="        hours > 0 -> String.format(&quot;%02d:%02d:%02d&quot;, hours, minutes, remainingSeconds)"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/presentation/screens/CurrentTaskScreen.kt"
+            line="290"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="DefaultLocale"
+        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
+        errorLine1="        else -> String.format(&quot;%02d:%02d&quot;, minutes, remainingSeconds)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/presentation/screens/CurrentTaskScreen.kt"
+            line="291"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="DefaultLocale"
+        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
+        errorLine1="                        text = &quot;📍 ${String.format(&quot;%.6f&quot;, loc.latitude)}, ${String.format(&quot;%.6f&quot;, loc.longitude)}&quot;,"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/presentation/screens/EmergencyScreen.kt"
+            line="255"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="DefaultLocale"
+        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
+        errorLine1="                        text = &quot;📍 ${String.format(&quot;%.6f&quot;, loc.latitude)}, ${String.format(&quot;%.6f&quot;, loc.longitude)}&quot;,"
+        errorLine2="                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/presentation/screens/EmergencyScreen.kt"
+            line="255"
+            column="78"/>
+    </issue>
+
+    <issue
+        id="DefaultLocale"
+        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
+        errorLine1="                        text = &quot;Accuracy: ±${String.format(&quot;%.1f&quot;, loc.accuracy)}m&quot;,"
+        errorLine2="                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/presentation/screens/EmergencyScreen.kt"
+            line="260"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="InlinedApi"
+        message="Field requires API level 31 (current min is 30): `android.Manifest.permission#HIGH_SAMPLING_RATE_SENSORS`"
+        errorLine1="            Manifest.permission.HIGH_SAMPLING_RATE_SENSORS"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/presentation/MainActivity.kt"
+            line="87"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="HighSamplingRate"
+        message="Most apps don&apos;t need access to high sensor sampling rate."
+        errorLine1="    &lt;uses-permission android:name=&quot;android.permission.HIGH_SAMPLING_RATE_SENSORS&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/AndroidManifest.xml"
+            line="19"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="AndroidGradlePluginVersion"
+        message="A newer version of com.android.application than 8.12.3 is available: 8.13.2"
+        errorLine1="agp = &quot;8.12.3&quot;"
+        errorLine2="      ~~~~~~~~">
+        <location
+            file="$HOME/Desktop/neuropal/Neurowear/gradle/libs.versions.toml"
+            line="2"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.7.0 is available: 2.10.0"
+        errorLine1="    implementation(&quot;androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="73"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.7.0 is available: 2.10.0"
+        errorLine1="    implementation(&quot;androidx.lifecycle:lifecycle-runtime-compose:2.7.0&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="74"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.fragment:fragment-ktx than 1.8.5 is available: 1.8.9"
+        errorLine1="    implementation(&quot;androidx.fragment:fragment-ktx:1.8.5&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="77"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of com.google.firebase:firebase-bom than 33.7.0 is available: 34.7.0"
+        errorLine1="    implementation(platform(&quot;com.google.firebase:firebase-bom:33.7.0&quot;))"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="80"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of com.google.android.gms:play-services-location than 21.0.1 is available: 21.3.0"
+        errorLine1="    implementation(&quot;com.google.android.gms:play-services-location:21.0.1&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="86"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of com.google.android.gms:play-services-wearable than 18.0.0 is available: 19.0.0"
+        errorLine1="playServicesWearable = &quot;18.0.0&quot;"
+        errorLine2="                       ~~~~~~~~">
+        <location
+            file="$HOME/Desktop/neuropal/Neurowear/gradle/libs.versions.toml"
+            line="4"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.compose:compose-bom than 2024.09.00 is available: 2025.12.01"
+        errorLine1="composeBom = &quot;2024.09.00&quot;"
+        errorLine2="             ~~~~~~~~~~~~">
+        <location
+            file="$HOME/Desktop/neuropal/Neurowear/gradle/libs.versions.toml"
+            line="5"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.wear.compose:compose-material than 1.2.1 is available: 1.5.6"
+        errorLine1="composeMaterial = &quot;1.2.1&quot;"
+        errorLine2="                  ~~~~~~~">
+        <location
+            file="$HOME/Desktop/neuropal/Neurowear/gradle/libs.versions.toml"
+            line="6"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.wear.compose:compose-foundation than 1.2.1 is available: 1.5.6"
+        errorLine1="composeFoundation = &quot;1.2.1&quot;"
+        errorLine2="                    ~~~~~~~">
+        <location
+            file="$HOME/Desktop/neuropal/Neurowear/gradle/libs.versions.toml"
+            line="7"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.activity:activity-compose than 1.11.0 is available: 1.12.2"
+        errorLine1="activityCompose = &quot;1.11.0&quot;"
+        errorLine2="                  ~~~~~~~~">
+        <location
+            file="$HOME/Desktop/neuropal/Neurowear/gradle/libs.versions.toml"
+            line="9"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.core:core-splashscreen than 1.0.1 is available: 1.2.0"
+        errorLine1="coreSplashscreen = &quot;1.0.1&quot;"
+        errorLine2="                   ~~~~~~~">
+        <location
+            file="$HOME/Desktop/neuropal/Neurowear/gradle/libs.versions.toml"
+            line="10"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.wear.tiles:tiles than 1.4.0 is available: 1.5.0"
+        errorLine1="tiles = &quot;1.4.0&quot;"
+        errorLine2="        ~~~~~~~">
+        <location
+            file="$HOME/Desktop/neuropal/Neurowear/gradle/libs.versions.toml"
+            line="11"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.wear.tiles:tiles-material than 1.4.0 is available: 1.5.0"
+        errorLine1="tilesMaterial = &quot;1.4.0&quot;"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="$HOME/Desktop/neuropal/Neurowear/gradle/libs.versions.toml"
+            line="12"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.wear.tiles:tiles-tooling than 1.4.0 is available: 1.5.0"
+        errorLine1="tilesTooling = &quot;1.4.0&quot;"
+        errorLine2="               ~~~~~~~">
+        <location
+            file="$HOME/Desktop/neuropal/Neurowear/gradle/libs.versions.toml"
+            line="13"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.wear.tiles:tiles-tooling-preview than 1.4.0 is available: 1.5.0"
+        errorLine1="tilesToolingPreview = &quot;1.4.0&quot;"
+        errorLine2="                      ~~~~~~~">
+        <location
+            file="$HOME/Desktop/neuropal/Neurowear/gradle/libs.versions.toml"
+            line="14"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of org.jetbrains.kotlin.plugin.serialization than 2.0.21 is available: 2.3.0"
+        errorLine1="    id(&quot;org.jetbrains.kotlin.plugin.serialization&quot;) version &quot;2.0.21&quot;"
+        errorLine2="                                                            ~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="5"
+            column="61"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of org.jetbrains.kotlinx:kotlinx-serialization-json than 1.6.0 is available: 1.9.0"
+        errorLine1="    implementation(&quot;org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.0&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="67"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-android than 1.7.3 is available: 1.10.2"
+        errorLine1="    implementation(&quot;org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="70"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of org.jetbrains.kotlin.android than 2.0.21 is available: 2.3.0"
+        errorLine1="kotlin = &quot;2.0.21&quot;"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="$HOME/Desktop/neuropal/Neurowear/gradle/libs.versions.toml"
+            line="3"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of org.jetbrains.kotlin.plugin.compose than 2.0.21 is available: 2.3.0"
+        errorLine1="kotlin = &quot;2.0.21&quot;"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="$HOME/Desktop/neuropal/Neurowear/gradle/libs.versions.toml"
+            line="3"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of com.google.android.horologist:horologist-compose-tools than 0.6.17 is available: 0.7.15"
+        errorLine1="horologistComposeTools = &quot;0.6.17&quot;"
+        errorLine2="                         ~~~~~~~~">
+        <location
+            file="$HOME/Desktop/neuropal/Neurowear/gradle/libs.versions.toml"
+            line="15"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of com.google.android.horologist:horologist-tiles than 0.6.17 is available: 0.7.15"
+        errorLine1="horologistTiles = &quot;0.6.17&quot;"
+        errorLine2="                  ~~~~~~~~">
+        <location
+            file="$HOME/Desktop/neuropal/Neurowear/gradle/libs.versions.toml"
+            line="16"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This declaration implicitly references DataItemBuffer, which should only be accessed from tests or within private scope"
+        errorLine1="            val dataItems = dataClient.getDataItems().await()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="135"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                val path = dataItem.uri.path"
+        errorLine2="                                    ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="139"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                val path = dataItem.uri.path"
+        errorLine2="                                    ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="139"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This declaration implicitly references DataMap, which should only be accessed from tests or within private scope"
+        errorLine1="                    val dataMap = DataMapItem.fromDataItem(dataItem).dataMap"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="144"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                    val dataMap = DataMapItem.fromDataItem(dataItem).dataMap"
+        errorLine2="                                              ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="144"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                    val dataMap = DataMapItem.fromDataItem(dataItem).dataMap"
+        errorLine2="                                                                     ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="144"
+            column="70"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                    val dataMap = DataMapItem.fromDataItem(dataItem).dataMap"
+        errorLine2="                                                                     ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="144"
+            column="70"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                    Log.d(TAG, &quot;Aggressive search: DataMap keys for $path: ${dataMap.keySet()}&quot;)"
+        errorLine2="                                                                                     ~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="145"
+            column="86"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                    for (key in dataMap.keySet()) {"
+        errorLine2="                                        ~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="148"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                        val value = dataMap.getString(key)"
+        errorLine2="                                            ~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="149"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This declaration implicitly references DataItemBuffer, which should only be accessed from tests or within private scope"
+        errorLine1="            val dataItems = dataClient.getDataItems().await()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="181"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                Log.d(TAG, &quot;Existing data item: ${dataItem.uri.path}&quot;)"
+        errorLine2="                                                           ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="185"
+            column="60"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                Log.d(TAG, &quot;Existing data item: ${dataItem.uri.path}&quot;)"
+        errorLine2="                                                           ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="185"
+            column="60"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                    dataItem.uri.path == DATA_PATH -> {"
+        errorLine2="                             ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="189"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                    dataItem.uri.path == DATA_PATH -> {"
+        errorLine2="                             ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="189"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                    dataItem.uri.path == &quot;/neuropal_wear_data&quot; -> {"
+        errorLine2="                             ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="194"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                    dataItem.uri.path == &quot;/neuropal_wear_data&quot; -> {"
+        errorLine2="                             ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="194"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                    dataItem.uri.path?.contains(&quot;neuropal&quot;) == true -> {"
+        errorLine2="                             ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="199"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                    dataItem.uri.path?.contains(&quot;neuropal&quot;) == true -> {"
+        errorLine2="                             ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="199"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                        Log.d(TAG, &quot;Found potential neuropal data at ${dataItem.uri.path}, trying to process&quot;)"
+        errorLine2="                                                                                ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="200"
+            column="81"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                        Log.d(TAG, &quot;Found potential neuropal data at ${dataItem.uri.path}, trying to process&quot;)"
+        errorLine2="                                                                                ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="200"
+            column="81"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                    dataItem.uri.path?.contains(&quot;wear&quot;) == true -> {"
+        errorLine2="                             ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="204"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                    dataItem.uri.path?.contains(&quot;wear&quot;) == true -> {"
+        errorLine2="                             ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="204"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                        Log.d(TAG, &quot;Found potential wear data at ${dataItem.uri.path}, trying to process&quot;)"
+        errorLine2="                                                                            ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="205"
+            column="77"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                        Log.d(TAG, &quot;Found potential wear data at ${dataItem.uri.path}, trying to process&quot;)"
+        errorLine2="                                                                            ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="205"
+            column="77"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This declaration implicitly references PutDataMapRequest, which should only be accessed from tests or within private scope"
+        errorLine1="            val request = PutDataMapRequest.create(REQUEST_PATH).apply {"
+        errorLine2="            ^">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="271"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="            val request = PutDataMapRequest.create(REQUEST_PATH).apply {"
+        errorLine2="                                            ~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="271"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putLong(&quot;timestamp&quot;, System.currentTimeMillis())"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="272"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putLong(&quot;timestamp&quot;, System.currentTimeMillis())"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="272"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putLong(&quot;timestamp&quot;, System.currentTimeMillis())"
+        errorLine2="                        ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="272"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putInt(&quot;retryAttempt&quot;, currentRetryAttempt)"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="273"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putInt(&quot;retryAttempt&quot;, currentRetryAttempt)"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="273"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putInt(&quot;retryAttempt&quot;, currentRetryAttempt)"
+        errorLine2="                        ~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="273"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="            dataClient.putDataItem(request.asPutDataRequest()).await()"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="276"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This declaration implicitly references PutDataMapRequest, which should only be accessed from tests or within private scope"
+        errorLine1="            val request = PutDataMapRequest.create(TASK_COMPLETE_PATH).apply {"
+        errorLine2="            ^">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="349"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="            val request = PutDataMapRequest.create(TASK_COMPLETE_PATH).apply {"
+        errorLine2="                                            ~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="349"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putString(&quot;taskId&quot;, taskId)"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="350"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putString(&quot;taskId&quot;, taskId)"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="350"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putString(&quot;taskId&quot;, taskId)"
+        errorLine2="                        ~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="350"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putString(&quot;conceptId&quot;, conceptId)"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="351"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putString(&quot;conceptId&quot;, conceptId)"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="351"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putString(&quot;conceptId&quot;, conceptId)"
+        errorLine2="                        ~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="351"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putLong(&quot;timestamp&quot;, System.currentTimeMillis())"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="352"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putLong(&quot;timestamp&quot;, System.currentTimeMillis())"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="352"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putLong(&quot;timestamp&quot;, System.currentTimeMillis())"
+        errorLine2="                        ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="352"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putString(&quot;completedVia&quot;, &quot;wear&quot;)"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="353"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putString(&quot;completedVia&quot;, &quot;wear&quot;)"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="353"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putString(&quot;completedVia&quot;, &quot;wear&quot;)"
+        errorLine2="                        ~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="353"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="            dataClient.putDataItem(request.asPutDataRequest()).await()"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="356"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This declaration implicitly references PutDataMapRequest, which should only be accessed from tests or within private scope"
+        errorLine1="            val request = PutDataMapRequest.create(EMERGENCY_TRIGGER_PATH).apply {"
+        errorLine2="            ^">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="373"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="            val request = PutDataMapRequest.create(EMERGENCY_TRIGGER_PATH).apply {"
+        errorLine2="                                            ~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="373"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putLong(&quot;timestamp&quot;, System.currentTimeMillis())"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="374"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putLong(&quot;timestamp&quot;, System.currentTimeMillis())"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="374"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putLong(&quot;timestamp&quot;, System.currentTimeMillis())"
+        errorLine2="                        ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="374"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putString(&quot;triggeredFrom&quot;, &quot;wear&quot;)"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="375"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putString(&quot;triggeredFrom&quot;, &quot;wear&quot;)"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="375"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putString(&quot;triggeredFrom&quot;, &quot;wear&quot;)"
+        errorLine2="                        ~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="375"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putString(&quot;emergencyType&quot;, &quot;manual_trigger&quot;)"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="376"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putString(&quot;emergencyType&quot;, &quot;manual_trigger&quot;)"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="376"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                dataMap.putString(&quot;emergencyType&quot;, &quot;manual_trigger&quot;)"
+        errorLine2="                        ~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="376"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="            dataClient.putDataItem(request.asPutDataRequest()).await()"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="379"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="            Log.d(TAG, &quot;Processing event type: ${event.type}&quot;)"
+        errorLine2="                                                       ~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="393"
+            column="56"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="            Log.d(TAG, &quot;Processing event type: ${event.type}&quot;)"
+        errorLine2="                                                       ~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="393"
+            column="56"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="            if (event.type == DataEvent.TYPE_CHANGED) {"
+        errorLine2="                      ~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="394"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="            if (event.type == DataEvent.TYPE_CHANGED) {"
+        errorLine2="                      ~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="394"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="            if (event.type == DataEvent.TYPE_CHANGED) {"
+        errorLine2="                                        ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="394"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This declaration implicitly references DataItem, which should only be accessed from tests or within private scope"
+        errorLine1="                val dataItem = event.dataItem"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="395"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                val dataItem = event.dataItem"
+        errorLine2="                                     ~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="395"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                val dataItem = event.dataItem"
+        errorLine2="                                     ~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="395"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                Log.d(TAG, &quot;Data item changed: ${dataItem.uri.path}&quot;)"
+        errorLine2="                                                          ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="396"
+            column="59"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                Log.d(TAG, &quot;Data item changed: ${dataItem.uri.path}&quot;)"
+        errorLine2="                                                          ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="396"
+            column="59"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                Log.d(TAG, &quot;Data item URI: ${dataItem.uri}&quot;)"
+        errorLine2="                                                      ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="397"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                Log.d(TAG, &quot;Data item URI: ${dataItem.uri}&quot;)"
+        errorLine2="                                                      ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="397"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                when (dataItem.uri.path) {"
+        errorLine2="                               ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="399"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                when (dataItem.uri.path) {"
+        errorLine2="                               ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="399"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                        Log.d(TAG, &quot;Checking unknown data item with path: ${dataItem.uri.path}&quot;)"
+        errorLine2="                                                                                     ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="415"
+            column="86"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                        Log.d(TAG, &quot;Checking unknown data item with path: ${dataItem.uri.path}&quot;)"
+        errorLine2="                                                                                     ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="415"
+            column="86"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                        val path = dataItem.uri.path"
+        errorLine2="                                            ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="417"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                        val path = dataItem.uri.path"
+        errorLine2="                                            ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="417"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                            Log.d(TAG, &quot;Ignoring data item with path: ${dataItem.uri.path}&quot;)"
+        errorLine2="                                                                                 ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="422"
+            column="82"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                            Log.d(TAG, &quot;Ignoring data item with path: ${dataItem.uri.path}&quot;)"
+        errorLine2="                                                                                 ~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="422"
+            column="82"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                Log.d(TAG, &quot;Ignoring event type: ${event.type}&quot;)"
+        errorLine2="                                                         ~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="427"
+            column="58"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                Log.d(TAG, &quot;Ignoring event type: ${event.type}&quot;)"
+        errorLine2="                                                         ~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="427"
+            column="58"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This class should only be accessed from tests or within private scope"
+        errorLine1="    private fun handleWearDataUpdate(dataItem: DataItem) {"
+        errorLine2="                                               ~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="432"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This declaration implicitly references DataMap, which should only be accessed from tests or within private scope"
+        errorLine1="            val dataMap = DataMapItem.fromDataItem(dataItem).dataMap"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="435"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="            val dataMap = DataMapItem.fromDataItem(dataItem).dataMap"
+        errorLine2="                                      ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="435"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="            val dataMap = DataMapItem.fromDataItem(dataItem).dataMap"
+        errorLine2="                                                             ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="435"
+            column="62"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="            val dataMap = DataMapItem.fromDataItem(dataItem).dataMap"
+        errorLine2="                                                             ~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="435"
+            column="62"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="            Log.d(TAG, &quot;DataMap keys: ${dataMap.keySet()}&quot;)"
+        errorLine2="                                                ~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="436"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="            val jsonData = dataMap.getString(DATA_KEY)"
+        errorLine2="                                   ~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="438"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="                Log.w(TAG, &quot;Available keys: ${dataMap.keySet()}&quot;)"
+        errorLine2="                                                      ~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/WearDataClientImpl.kt"
+            line="473"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be the first optional parameter"
+        errorLine1="    modifier: Modifier = Modifier"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/presentation/screens/HomeScreen.kt"
+            line="45"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be the first optional parameter"
+        errorLine1="    modifier: Modifier = Modifier"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/presentation/screens/LoginScreen.kt"
+            line="43"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be the first optional parameter"
+        errorLine1="    modifier: Modifier = Modifier"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/presentation/components/WearComponents.kt"
+            line="151"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableLongStateOf` instead of `mutableStateOf`"
+        errorLine1="        mutableStateOf(task.timeRemaining) "
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/presentation/screens/CurrentTaskScreen.kt"
+            line="111"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        errorLine1="    var countdown by remember { mutableStateOf(10) }"
+        errorLine2="                                ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/presentation/screens/FallDetectionScreen.kt"
+            line="31"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.mipmap.ic_launcher_round` appears to be unused">
+        <location
+            file="src/main/res/mipmap-hdpi/ic_launcher_round.webp"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.emergency_button` appears to be unused"
+        errorLine1="    &lt;string name=&quot;emergency_button&quot;>Emergency&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="8"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.refresh_button` appears to be unused"
+        errorLine1="    &lt;string name=&quot;refresh_button&quot;>Refresh&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="9"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.emergency_contacts_title` appears to be unused"
+        errorLine1="    &lt;string name=&quot;emergency_contacts_title&quot;>Emergency Contacts&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="12"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.default_emergency_number` appears to be unused"
+        errorLine1="    &lt;string name=&quot;default_emergency_number&quot;>911&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="13"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.connection_error` appears to be unused"
+        errorLine1="    &lt;string name=&quot;connection_error&quot;>Connection Error&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="14"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.offline_mode` appears to be unused"
+        errorLine1="    &lt;string name=&quot;offline_mode&quot;>Offline&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="15"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.welcome_message` appears to be unused"
+        errorLine1="    &lt;string name=&quot;welcome_message&quot;>Welcome to NeuroPal&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="16"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.tile_preview` appears to be unused">
+        <location
+            file="src/main/res/drawable/tile_preview.png"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="            sharedPreferences.edit()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/OfflineDataManager.kt"
+            line="38"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        sharedPreferences.edit()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/OfflineDataManager.kt"
+            line="85"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        sharedPreferences.edit().clear().apply()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/data/OfflineDataManager.kt"
+            line="94"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="                    prefs.edit()"
+        errorLine2="                    ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/auth/WearAuthManager.kt"
+            line="79"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="            prefs.edit()"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/auth/WearAuthManager.kt"
+            line="98"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="                    prefs.edit()"
+        errorLine2="                    ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/auth/WearAuthManager.kt"
+            line="130"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="            prefs.edit()"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/auth/WearAuthManager.kt"
+            line="165"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        prefs.edit()"
+        errorLine2="        ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/auth/WearAuthManager.kt"
+            line="184"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        prefs.edit().clear().apply()"
+        errorLine2="        ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/example/neurowear/auth/WearAuthManager.kt"
+            line="204"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseTomlInstead"
+        message="Use version catalog instead"
+        errorLine1="    implementation(&quot;androidx.wear.compose:compose-navigation:1.5.6&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="64"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseTomlInstead"
+        message="Use version catalog instead"
+        errorLine1="    implementation(&quot;org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.0&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="67"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseTomlInstead"
+        message="Use version catalog instead"
+        errorLine1="    implementation(&quot;org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="70"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseTomlInstead"
+        message="Use version catalog instead"
+        errorLine1="    implementation(&quot;androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="73"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseTomlInstead"
+        message="Use version catalog instead"
+        errorLine1="    implementation(&quot;androidx.lifecycle:lifecycle-runtime-compose:2.7.0&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="74"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseTomlInstead"
+        message="Use version catalog instead"
+        errorLine1="    implementation(&quot;androidx.fragment:fragment-ktx:1.8.5&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="77"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseTomlInstead"
+        message="Use version catalog instead"
+        errorLine1="    implementation(platform(&quot;com.google.firebase:firebase-bom:33.7.0&quot;))"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="80"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseTomlInstead"
+        message="Use version catalog instead"
+        errorLine1="    implementation(&quot;com.google.firebase:firebase-firestore-ktx&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="81"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseTomlInstead"
+        message="Use version catalog instead"
+        errorLine1="    implementation(&quot;com.google.firebase:firebase-auth-ktx&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="82"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseTomlInstead"
+        message="Use version catalog instead"
+        errorLine1="    implementation(&quot;com.google.firebase:firebase-functions-ktx&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="83"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseTomlInstead"
+        message="Use version catalog instead"
+        errorLine1="    implementation(&quot;com.google.android.gms:play-services-location:21.0.1&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="86"
+            column="20"/>
+    </issue>
+
+</issues>
