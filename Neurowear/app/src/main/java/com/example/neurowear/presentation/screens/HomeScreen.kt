@@ -34,11 +34,16 @@ fun HomeScreen(
     fallDetectionEnabled: Boolean,
     fallDetectionMonitoring: Boolean,
     sensorStatus: Map<String, Boolean>,
+    healthSyncEnabled: Boolean,
+    healthData: com.example.neurowear.data.WearHealthData,
     onCurrentTaskClick: () -> Unit,
     onEmergencyClick: () -> Unit,
     onFallDetectionToggle: (Boolean) -> Unit,
+    onHealthSyncToggle: (Boolean) -> Unit,
     onFallDebugClick: () -> Unit,
     onTestFallClick: () -> Unit,
+    onHealthDebugClick: () -> Unit,
+    onTaskDebugClick: () -> Unit,
     onRefreshClick: () -> Unit,
     screenManager: ScreenManager? = null,
     activity: MainActivity? = null,
@@ -95,6 +100,15 @@ fun HomeScreen(
                         screenManager.allowScreenOff(activity)
                     }
                 }
+            )
+        }
+        
+        // Health Sync Card - Show for all users
+        item {
+            HealthSyncCard(
+                healthSyncEnabled = healthSyncEnabled,
+                lastSyncTime = healthData.lastFirebaseSync,
+                onToggleHealthSync = onHealthSyncToggle
             )
         }
         
@@ -203,6 +217,38 @@ fun HomeScreen(
                         )
                     }
                 }
+            }
+        }
+        
+        // Health Debug button - Available for all users
+        item {
+            Button(
+                onClick = onHealthDebugClick,
+                colors = ButtonDefaults.buttonColors(
+                    backgroundColor = MaterialTheme.colors.primary
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "❤️ Health Debug",
+                    style = MaterialTheme.typography.button
+                )
+            }
+        }
+        
+        // Task Debug button - Available for all users
+        item {
+            Button(
+                onClick = onTaskDebugClick,
+                colors = ButtonDefaults.buttonColors(
+                    backgroundColor = MaterialTheme.colors.secondary
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "📋 Task Debug",
+                    style = MaterialTheme.typography.button
+                )
             }
         }
         
@@ -371,6 +417,62 @@ private fun ScreenControlCard(
                 text = if (screenAlwaysOn) "Overrides motion timeout" else "Normal screen behavior",
                 fontSize = 8.sp,
                 color = MaterialTheme.colors.onSurface.copy(alpha = 0.7f)
+            )
+        }
+    }
+}
+
+/**
+ * Health Sync Card - Toggle health data collection and show sync status
+ */
+@Composable
+private fun HealthSyncCard(
+    healthSyncEnabled: Boolean,
+    lastSyncTime: java.time.LocalDateTime?,
+    onToggleHealthSync: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        onClick = { onToggleHealthSync(!healthSyncEnabled) }
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Health Sync",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                
+                Switch(
+                    checked = healthSyncEnabled,
+                    onCheckedChange = onToggleHealthSync,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+
+            // Last sync time or status
+            val statusText = if (healthSyncEnabled) {
+                if (lastSyncTime != null) {
+                    "Last updated: ${lastSyncTime.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))}"
+                } else {
+                    "Collecting health data..."
+                }
+            } else {
+                "Health data collection disabled"
+            }
+            
+            Text(
+                text = statusText,
+                fontSize = 8.sp,
+                color = if (healthSyncEnabled) MaterialTheme.colors.primary else MaterialTheme.colors.onSurface.copy(alpha = 0.7f)
             )
         }
     }

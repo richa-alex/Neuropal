@@ -78,6 +78,10 @@
       <i data-lucide="bar-chart-3"></i>
       Performance Analysis
     </button>
+    <button class="tab-button" data-tab="health">
+      <i data-lucide="heart"></i>
+      Health Data
+    </button>
     <button class="tab-button" data-tab="timeline">
       <i data-lucide="activity"></i>
       Activity Timeline
@@ -233,6 +237,158 @@
               <i data-lucide="brain-circuit"></i>
               Get AI Feedback
             </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Health Tab -->
+  <div class="tab-pane" id="health">
+    <div class="health-container">
+      <div class="health-header flex items-center justify-between mb-6">
+        <h2 class="text-xl font-semibold text-primary">Health Data (Today)</h2>
+        <div class="health-source">
+          <span class="source-badge">
+            <i data-lucide="watch"></i>
+            Wear OS Device
+          </span>
+        </div>
+      </div>
+
+      <!-- Health Overview Cards -->
+      <div class="health-overview grid grid-cols-3 gap-6 mb-8">
+        <!-- Steps Card -->
+        <div class="health-card card">
+          <div class="card-header">
+            <h3 class="font-semibold flex items-center gap-2">
+              <i data-lucide="footprints"></i>
+              Steps
+            </h3>
+          </div>
+          <div class="card-body">
+            <div class="circular-progress" data-progress="0" data-max="10000">
+              <div class="progress-circle">
+                <div class="progress-text">
+                  <span class="progress-value">0</span>
+                  <span class="progress-label">steps</span>
+                </div>
+              </div>
+            </div>
+            <div class="health-meta">
+              <span class="goal-text">Goal: <span id="steps-goal">10,000</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sleep Card -->
+        <div class="health-card card">
+          <div class="card-header">
+            <h3 class="font-semibold flex items-center gap-2">
+              <i data-lucide="moon"></i>
+              Sleep
+            </h3>
+          </div>
+          <div class="card-body">
+            <div class="circular-progress" data-progress="0" data-max="480">
+              <div class="progress-circle">
+                <div class="progress-text">
+                  <span class="progress-value">0h 0m</span>
+                  <span class="progress-label">sleep</span>
+                </div>
+              </div>
+            </div>
+            <div class="health-meta">
+              <span class="goal-text">Goal: 8h 0m</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Heart Rate Card -->
+        <div class="health-card card">
+          <div class="card-header">
+            <h3 class="font-semibold flex items-center gap-2">
+              <i data-lucide="heart"></i>
+              Heart Rate
+            </h3>
+          </div>
+          <div class="card-body">
+            <div class="hr-display">
+              <div class="hr-current">
+                <span class="hr-value">--</span>
+                <span class="hr-unit">BPM</span>
+              </div>
+              <div class="hr-range">
+                <span>Avg: <span id="hr-avg">--</span></span>
+                <span>Max: <span id="hr-max">--</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Heart Rate & Task Correlation Chart -->
+      <div class="health-chart-section">
+        <div class="chart-card card">
+          <div class="card-header">
+            <h3 class="font-semibold">Heart Rate & Task Activity (Today)</h3>
+            <p class="text-sm text-text-light">Shows heart rate patterns and task completion times</p>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas id="healthChart"></canvas>
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item">
+                <div class="legend-color" style="background: #ef4444;"></div>
+                <span>Heart Rate (BPM)</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-color" style="background: #10b981;"></div>
+                <span>Task Completed</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-color" style="background: #f59e0b;"></div>
+                <span>High Stress Period</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Health Insights -->
+      <div class="health-insights mt-6">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="font-semibold">Health Insights</h3>
+          </div>
+          <div class="card-body">
+            <div class="insights-grid grid grid-cols-2">
+              <div class="insight-item">
+                <div class="insight-icon health-icon">
+                  <i data-lucide="trending-up"></i>
+                </div>
+                <div class="insight-content">
+                  <h4>Most Active Task</h4>
+                  <p id="most-active-task">Loading...</p>
+                </div>
+              </div>
+
+              <div class="insight-item">
+                <div class="insight-icon stress-icon">
+                  <i data-lucide="zap"></i>
+                </div>
+                <div class="insight-content">
+                  <h4>Stress Indicator</h4>
+                  <p id="stress-level">Loading...</p>
+                </div>
+              </div>
+            </div>
+            <div class="health-summary mt-4">
+              <p class="text-sm text-text-light" id="health-summary">
+                Health data will be displayed once available from the child's Wear OS device.
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -764,6 +920,175 @@
       margin-bottom: 0;
     }
 
+    /* Health Tab Styles */
+    .health-header {
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--borders);
+    }
+
+    .source-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: rgba(79, 70, 229, 0.1);
+      color: var(--secondary);
+      border-radius: 1rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .health-overview {
+      gap: 1.5rem;
+    }
+
+    .health-card {
+      border: 1px solid var(--borders);
+      transition: all 0.3s ease;
+    }
+
+    .health-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Circular Progress */
+    .circular-progress {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 1rem;
+    }
+
+    .progress-circle {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: conic-gradient(var(--secondary) 0deg, var(--borders) 0deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .progress-circle::before {
+      content: '';
+      position: absolute;
+      width: 80%;
+      height: 80%;
+      background: var(--white);
+      border-radius: 50%;
+    }
+
+    .progress-text {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .progress-value {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .progress-label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .health-meta {
+      text-align: center;
+    }
+
+    .goal-text {
+      font-size: 0.875rem;
+      color: var(--text-light);
+    }
+
+    /* Heart Rate Display */
+    .hr-display {
+      text-align: center;
+    }
+
+    .hr-current {
+      margin-bottom: 1rem;
+    }
+
+    .hr-value {
+      display: block;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .hr-unit {
+      display: block;
+      font-size: 0.875rem;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .hr-range {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      color: var(--text-light);
+    }
+
+    /* Health Chart */
+    .health-chart-section {
+      margin-top: 2rem;
+    }
+
+    .chart-legend {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--borders);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--text-light);
+    }
+
+    .legend-color {
+      width: 1rem;
+      height: 1rem;
+      border-radius: 0.25rem;
+    }
+
+    /* Health Insights */
+    .health-insights .insight-item {
+      background: rgba(249, 250, 251, 0.5);
+    }
+
+    .health-icon {
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    .stress-icon {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    .health-summary {
+      padding: 1rem;
+      background: rgba(79, 70, 229, 0.05);
+      border-radius: 0.5rem;
+      border-left: 4px solid var(--secondary);
+    }
+
     /* Modal Styles */
     .modal {
       display: none;
@@ -1084,5 +1409,238 @@
     function closeModal() {
       document.getElementById('ai-feedback-modal').style.display = 'none';
     }
+
+    // Health Tab Functionality
+    let healthChart;
+    let healthData = [];
+
+    function initHealthTab() {
+      // Load health data when health tab is activated
+      loadHealthData();
+    }
+
+    function loadHealthData() {
+      fetch(`/concept/${conceptId}/child/${childId}/health_data`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.error) {
+            console.error('Error loading health data:', data.error);
+            updateHealthDisplay(null);
+          } else {
+            healthData = data.health_records || [];
+            updateHealthDisplay(data);
+            initHealthChart();
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching health data:', error);
+          updateHealthDisplay(null);
+        });
+    }
+
+    function updateHealthDisplay(data) {
+      if (!data || !data.health_records || data.health_records.length === 0) {
+        // No data available
+        document.querySelector('#steps-goal').textContent = '10,000';
+        document.querySelector('#hr-avg').textContent = '--';
+        document.querySelector('#hr-max').textContent = '--';
+        document.querySelector('#most-active-task').textContent = 'No data available';
+        document.querySelector('#stress-level').textContent = 'No data available';
+        document.querySelector('#health-summary').textContent = 'Health data will be displayed once available from the child\'s Wear OS device.';
+        return;
+      }
+
+      const latestRecord = data.health_records[0];
+      const allRecords = data.health_records;
+
+      // Update steps progress
+      updateCircularProgress('.health-card:nth-child(1) .circular-progress', latestRecord.steps, latestRecord.stepsGoal || 10000);
+      document.querySelector('.health-card:nth-child(1) .progress-value').textContent = latestRecord.steps.toLocaleString();
+      document.querySelector('#steps-goal').textContent = (latestRecord.stepsGoal || 10000).toLocaleString();
+
+      // Update sleep progress (convert minutes to hours)
+      const sleepHours = Math.floor(latestRecord.sleepTotal / 60);
+      const sleepMinutes = latestRecord.sleepTotal % 60;
+      updateCircularProgress('.health-card:nth-child(2) .circular-progress', latestRecord.sleepTotal, 480);
+      document.querySelector('.health-card:nth-child(2) .progress-value').textContent = `${sleepHours}h ${sleepMinutes}m`;
+
+      // Update heart rate - use average across all records instead of just latest
+      const avgHR = allRecords.reduce((sum, record) => sum + (record.heartRateAvg || 0), 0) / allRecords.length;
+      const maxHR = Math.max(...allRecords.map(record => record.heartRateMax || 0));
+
+      const avgDisplay = (avgHR !== null && avgHR !== undefined && avgHR > 0) ? Math.round(avgHR) : '--';
+      const maxDisplay = (maxHR !== null && maxHR !== undefined && maxHR > 0) ? Math.round(maxHR) : '--';
+
+      document.querySelector('.hr-value').textContent = avgDisplay;
+      document.querySelector('#hr-avg').textContent = avgDisplay;
+      document.querySelector('#hr-max').textContent = maxDisplay;
+
+      // Calculate insights
+      const insights = calculateHealthInsights(allRecords, data.tasks || []);
+      document.querySelector('#most-active-task').textContent = insights.mostActiveTask;
+      document.querySelector('#stress-level').textContent = insights.stressLevel;
+      document.querySelector('#health-summary').textContent = insights.summary;
+    }
+
+    function updateCircularProgress(selector, value, max) {
+      const element = document.querySelector(selector);
+      if (!element) return;
+
+      const percentage = Math.min((value / max) * 100, 100);
+      const degrees = (percentage / 100) * 360;
+
+      const circle = element.querySelector('.progress-circle');
+      circle.style.background = `conic-gradient(var(--secondary) ${degrees}deg, var(--borders) ${degrees}deg)`;
+    }
+
+    function calculateHealthInsights(healthRecords, tasks) {
+      if (!healthRecords || healthRecords.length === 0) {
+        return {
+          mostActiveTask: 'No data available',
+          stressLevel: 'No data available',
+          summary: 'Health data will be displayed once available from the child\'s Wear OS device.'
+        };
+      }
+
+      // Find highest heart rate and correlate with tasks
+      let highestHR = 0;
+      let mostActiveTask = 'No specific task identified';
+
+      healthRecords.forEach(record => {
+        if (record.heartRateMax > highestHR) {
+          highestHR = record.heartRateMax;
+          // Try to correlate with task timing (simplified)
+          const recordTime = new Date(record.timestamp);
+          const taskAtTime = tasks.find(task => {
+            const taskStart = new Date(`${recordTime.toDateString()} ${task.start_time}`);
+            const taskEnd = new Date(`${recordTime.toDateString()} ${task.end_time}`);
+            return recordTime >= taskStart && recordTime <= taskEnd;
+          });
+          if (taskAtTime) {
+            mostActiveTask = taskAtTime.title;
+          }
+        }
+      });
+
+      // Determine stress level based on heart rate patterns
+      const avgHR = healthRecords.reduce((sum, record) => sum + record.heartRateAvg, 0) / healthRecords.length;
+      let stressLevel = 'Low';
+      if (avgHR > 100) stressLevel = 'High';
+      else if (avgHR > 80) stressLevel = 'Moderate';
+
+      const latestRecord = healthRecords[0];
+      const summary = `Today: ${latestRecord.steps.toLocaleString()} steps, ${Math.floor(latestRecord.sleepTotal / 60)}h ${latestRecord.sleepTotal % 60}m sleep, avg HR ${Math.round(avgHR)} BPM. ${stressLevel} stress level detected.`;
+
+      return {
+        mostActiveTask,
+        stressLevel,
+        summary
+      };
+    }
+
+    function initHealthChart() {
+      const ctx = document.getElementById('healthChart');
+      if (!ctx || !healthData.length) return;
+
+      // Destroy existing chart
+      if (healthChart) {
+        healthChart.destroy();
+      }
+
+      // Prepare data for chart
+      const labels = healthData.map(record => {
+        const date = new Date(record.timestamp);
+        return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      }).reverse();
+
+      const heartRateData = healthData.map(record => record.heartRateAvg).reverse();
+
+      // Create task completion markers
+      const taskMarkers = healthData.map((record, index) => {
+        // Simplified: mark higher HR as potential task completion
+        return record.heartRateAvg > 85 ? record.heartRateAvg : null;
+      }).reverse();
+
+      healthChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Heart Rate (BPM)',
+              data: heartRateData,
+              borderColor: '#ef4444',
+              backgroundColor: 'rgba(239, 68, 68, 0.1)',
+              borderWidth: 2,
+              fill: true,
+              tension: 0.4
+            },
+            {
+              label: 'Task Activity',
+              data: taskMarkers,
+              borderColor: '#10b981',
+              backgroundColor: '#10b981',
+              borderWidth: 0,
+              pointRadius: 6,
+              pointHoverRadius: 8,
+              showLine: false,
+              type: 'scatter'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  if (context.datasetIndex === 0) {
+                    return `Heart Rate: ${context.raw} BPM`;
+                  } else {
+                    return `Potential task activity (HR: ${context.raw} BPM)`;
+                  }
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: false,
+              min: 60,
+              max: 120,
+              title: {
+                display: true,
+                text: 'Heart Rate (BPM)'
+              },
+              grid: {
+                color: 'rgba(229, 231, 235, 0.5)'
+              }
+            },
+            x: {
+              title: {
+                display: true,
+                text: 'Time'
+              },
+              grid: {
+                display: false
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Update tab switching to handle health tab
+    const originalSwitchTab = switchTab;
+    switchTab = function (tabName) {
+      originalSwitchTab(tabName);
+      if (tabName === 'health') {
+        initHealthTab();
+      }
+    };
   </script>
   {% endblock %}

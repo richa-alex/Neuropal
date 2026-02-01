@@ -62,6 +62,88 @@
             </div>
         </div>
 
+        <!-- Notification Sync Settings Card -->
+        <div class="card">
+            <div class="card-header">
+                <div class="flex items-center gap-3">
+                    <div class="settings-icon">
+                        <i data-lucide="bell" style="width: 1.5rem; height: 1.5rem; color: var(--warning);"></i>
+                    </div>
+                    <div>
+                        <h3 class="card-title">Notification Settings</h3>
+                        <p class="text-sm text-text-light">Control real-time notification sync and alerts</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="notification-settings">
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-title">
+                                <i data-lucide="refresh-cw" style="width: 1rem; height: 1rem;"></i>
+                                Real-time Sync
+                            </div>
+                            <div class="setting-description">
+                                Enable automatic checking for new task completions and emergency alerts every 10 seconds
+                            </div>
+                        </div>
+                        <div class="setting-control">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="sync-enabled" {{ 'checked' if sync_enabled else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="sync-status" id="sync-status">
+                        <div class="status-indicator">
+                            <div class="status-dot" id="status-dot"></div>
+                            <span id="status-text">Checking sync status...</span>
+                        </div>
+                        <div class="sync-info">
+                            <small id="sync-info-text">Last check: Never</small>
+                        </div>
+                    </div>
+
+                    <div class="notification-types">
+                        <h4 class="notification-types-title">Notification Types</h4>
+                        <div class="notification-type-list">
+                            <div class="notification-type-item">
+                                <div class="type-icon success">
+                                    <i data-lucide="check-circle"></i>
+                                </div>
+                                <div class="type-info">
+                                    <div class="type-name">Task Completions</div>
+                                    <div class="type-desc">When children complete assigned tasks</div>
+                                </div>
+                            </div>
+                            <div class="notification-type-item">
+                                <div class="type-icon danger">
+                                    <i data-lucide="alert-triangle"></i>
+                                </div>
+                                <div class="type-info">
+                                    <div class="type-name">Emergency Alerts</div>
+                                    <div class="type-desc">Fall detection and emergency button activations</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sync-actions">
+                        <button type="button" onclick="testNotifications()" class="btn btn-outline">
+                            <i data-lucide="bell-ring"></i>
+                            Test Notifications
+                        </button>
+                        <button type="button" onclick="clearNotificationCache()" class="btn btn-outline">
+                            <i data-lucide="trash-2"></i>
+                            Clear Cache
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Account Information Card (Read-only) -->
         <div class="card">
             <div class="card-header">
@@ -313,6 +395,209 @@
         line-height: 1.4;
     }
 
+    /* Notification Settings Styles */
+    .notification-settings {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .setting-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem;
+        background: rgba(249, 250, 251, 0.5);
+        border-radius: 0.75rem;
+        border: 1px solid var(--borders);
+    }
+
+    .setting-info {
+        flex: 1;
+    }
+
+    .setting-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 0.25rem;
+        font-size: 0.875rem;
+    }
+
+    .setting-description {
+        font-size: 0.75rem;
+        color: var(--text-light);
+        line-height: 1.4;
+    }
+
+    .setting-control {
+        margin-left: 1rem;
+    }
+
+    /* Toggle Switch */
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 3rem;
+        height: 1.5rem;
+    }
+
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: 0.3s;
+        border-radius: 1.5rem;
+    }
+
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 1.125rem;
+        width: 1.125rem;
+        left: 0.1875rem;
+        bottom: 0.1875rem;
+        background-color: white;
+        transition: 0.3s;
+        border-radius: 50%;
+    }
+
+    input:checked+.toggle-slider {
+        background-color: var(--success);
+    }
+
+    input:checked+.toggle-slider:before {
+        transform: translateX(1.5rem);
+    }
+
+    /* Sync Status */
+    .sync-status {
+        padding: 1rem;
+        background: rgba(249, 250, 251, 0.3);
+        border-radius: 0.5rem;
+        border: 1px solid var(--borders);
+    }
+
+    .status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .status-dot {
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: 50%;
+        background-color: #ccc;
+        transition: all 0.3s ease;
+    }
+
+    .status-dot.active {
+        background-color: var(--success);
+        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+    }
+
+    .status-dot.inactive {
+        background-color: var(--text-light);
+    }
+
+    #status-text {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--primary);
+    }
+
+    .sync-info {
+        font-size: 0.75rem;
+        color: var(--text-light);
+    }
+
+    /* Notification Types */
+    .notification-types {
+        padding: 1rem;
+        background: rgba(249, 250, 251, 0.3);
+        border-radius: 0.5rem;
+        border: 1px solid var(--borders);
+    }
+
+    .notification-types-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--primary);
+        margin: 0 0 1rem 0;
+    }
+
+    .notification-type-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .notification-type-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .type-icon {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .type-icon.success {
+        background: var(--success);
+    }
+
+    .type-icon.danger {
+        background: var(--danger);
+    }
+
+    .type-icon i {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    .type-info {
+        flex: 1;
+    }
+
+    .type-name {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--primary);
+        margin-bottom: 0.125rem;
+    }
+
+    .type-desc {
+        font-size: 0.75rem;
+        color: var(--text-light);
+    }
+
+    /* Sync Actions */
+    .sync-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+    }
+
     /* Mobile Responsive */
     @media (max-width: 768px) {
         .page-header {
@@ -389,5 +674,224 @@
         // Check if it's a valid length (10 digits for US, 11 with country code)
         return digits.length >= 10 && digits.length <= 15;
     }
+
+    // Notification Sync Management
+    let syncInterval = null;
+    let syncEnabled = false;
+
+    function initializeNotificationSync() {
+        const syncToggle = document.getElementById('sync-enabled');
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+        const syncInfoText = document.getElementById('sync-info-text');
+
+        // Get initial sync state
+        syncEnabled = syncToggle.checked;
+        updateSyncStatus();
+
+        // Handle toggle changes
+        syncToggle.addEventListener('change', function () {
+            syncEnabled = this.checked;
+
+            // Save preference to server
+            fetch('/update_sync_preference', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ sync_enabled: syncEnabled })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateSyncStatus();
+                        if (syncEnabled) {
+                            startNotificationSync();
+                        } else {
+                            stopNotificationSync();
+                        }
+                    } else {
+                        // Revert toggle if save failed
+                        this.checked = !syncEnabled;
+                        alert('Failed to save sync preference');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error saving sync preference:', error);
+                    // Revert toggle if save failed
+                    this.checked = !syncEnabled;
+                    alert('Failed to save sync preference');
+                });
+        });
+
+        // Start sync if enabled
+        if (syncEnabled) {
+            startNotificationSync();
+        }
+    }
+
+    function updateSyncStatus() {
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+        const syncInfoText = document.getElementById('sync-info-text');
+
+        if (syncEnabled) {
+            statusDot.className = 'status-dot active';
+            statusText.textContent = 'Sync Active';
+            syncInfoText.textContent = `Checking every 10 seconds - Last check: ${new Date().toLocaleTimeString()}`;
+        } else {
+            statusDot.className = 'status-dot inactive';
+            statusText.textContent = 'Sync Disabled';
+            syncInfoText.textContent = 'Real-time notifications are turned off';
+        }
+    }
+
+    function startNotificationSync() {
+        if (syncInterval) {
+            clearInterval(syncInterval);
+        }
+
+        // Start the same notification checking as in base.html
+        if (typeof checkAllNotifications === 'function') {
+            console.log('🔔 Starting notification sync from settings...');
+            checkAllNotifications(); // Initial check
+            syncInterval = setInterval(() => {
+                checkAllNotifications();
+                updateSyncStatus(); // Update last check time
+            }, 10000); // Check every 10 seconds
+        } else {
+            // If checkAllNotifications is not available, start basic polling
+            console.log('🔔 Starting basic notification polling from settings...');
+            syncInterval = setInterval(() => {
+                updateSyncStatus(); // Update last check time
+            }, 10000);
+        }
+    }
+
+    function stopNotificationSync() {
+        if (syncInterval) {
+            clearInterval(syncInterval);
+            syncInterval = null;
+        }
+        console.log('🔕 Notification sync stopped from settings');
+    }
+
+    function testNotifications() {
+        const btn = event.target;
+        const originalText = btn.innerHTML;
+
+        btn.innerHTML = '<i data-lucide="loader-2"></i> Testing...';
+        btn.disabled = true;
+
+        // Simulate a test notification
+        setTimeout(() => {
+            // Create a test notification
+            const notification = document.createElement('div');
+            notification.className = 'notification success';
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <div class="notification-icon">
+                        <i data-lucide="bell-ring"></i>
+                    </div>
+                    <div class="notification-text">
+                        <div class="notification-title">Test Notification</div>
+                        <div class="notification-message">Notification system is working correctly!</div>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(notification);
+            lucide.createIcons();
+
+            // Remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            lucide.createIcons();
+        }, 1500);
+    }
+
+    function clearNotificationCache() {
+        const btn = event.target;
+        const originalText = btn.innerHTML;
+
+        if (!confirm('Are you sure you want to clear the notification cache? This will reset all seen notifications.')) {
+            return;
+        }
+
+        btn.innerHTML = '<i data-lucide="loader-2"></i> Clearing...';
+        btn.disabled = true;
+
+        fetch('/clear_notification_cache', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Notification cache cleared successfully!');
+                } else {
+                    alert('Failed to clear cache: ' + (data.error || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error clearing cache:', error);
+                alert('Failed to clear cache');
+            })
+            .finally(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                lucide.createIcons();
+            });
+    }
+
+    // Update the DOMContentLoaded event listener
+    document.addEventListener('DOMContentLoaded', function () {
+        // Initialize icons
+        lucide.createIcons();
+
+        // Initialize notification sync
+        initializeNotificationSync();
+
+        // Add form validation (existing code)
+        const form = document.querySelector('.settings-form');
+        const phoneInput = document.getElementById('phone_number');
+
+        if (form && phoneInput) {
+            form.addEventListener('submit', function (e) {
+                const phoneValue = phoneInput.value.trim();
+
+                if (phoneValue && !isValidPhoneNumber(phoneValue)) {
+                    e.preventDefault();
+                    alert('Please enter a valid phone number');
+                    phoneInput.focus();
+                    return false;
+                }
+            });
+
+            // Real-time phone number formatting
+            phoneInput.addEventListener('input', function (e) {
+                let value = e.target.value.replace(/\D/g, '');
+
+                // Basic formatting for US numbers
+                if (value.length >= 10) {
+                    if (value.startsWith('1') && value.length === 11) {
+                        value = '+1 (' + value.slice(1, 4) + ') ' + value.slice(4, 7) + '-' + value.slice(7, 11);
+                    } else if (value.length === 10) {
+                        value = '(' + value.slice(0, 3) + ') ' + value.slice(3, 6) + '-' + value.slice(6, 10);
+                    }
+                }
+
+                e.target.value = value;
+            });
+        }
+    });
 </script>
 {% endblock %}

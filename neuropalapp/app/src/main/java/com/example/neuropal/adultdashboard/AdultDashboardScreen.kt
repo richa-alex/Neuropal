@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.example.neuropal.adultdashboard.CalendarDialog
 import com.example.neuropal.adultdashboard.EditLoginDialog
 import com.example.neuropal.adultdashboard.EditProfileDialog
+import com.example.neuropal.adultdashboard.HealthTab
 import com.example.neuropal.adultdashboard.LoginDetailsTab
 import com.example.neuropal.adultdashboard.ProfileTab
 import com.example.neuropal.adultdashboard.SupaTab
@@ -513,7 +514,7 @@ fun AdultDashboardScreen(
                         userData = userData,
                         onEditProfile = { showEditProfileDialog = true }
                     )
-                    2 -> HealthTab(context = context)
+                    2 -> HealthTab()
                     3 -> SupaTab(
                         auth = auth,
                         tasks = tasks,

@@ -21,7 +21,7 @@ import java.time.format.DateTimeFormatter
  * Firebase service for direct database access from watch
  * Replaces unreliable Wear OS Data Layer with direct Firebase connection
  */
-class FirebaseService {
+class FirebaseService(private val authManager: com.example.neurowear.auth.WearAuthManager) {
     private val firestore = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
     private val functions = FirebaseFunctions.getInstance()
@@ -31,7 +31,7 @@ class FirebaseService {
     }
     
     /**
-     * Get current active task for the user
+     * Get current active task for the user (supports both adult and child users)
      */
     suspend fun getCurrentTask(): CurrentTask? {
         return try {
@@ -44,85 +44,19 @@ class FirebaseService {
             
             Log.d(TAG, "Getting current task for user: $userId")
             
-            // Get user's concepts
+            // Get user document to determine user type
             val userDoc = firestore.collection("users").document(userId).get().await()
-            val concepts = userDoc.get("concepts") as? List<String> ?: emptyList()
+            val userType = userDoc.getString("type") ?: "child"
             
-            if (concepts.isEmpty()) {
-                Log.d(TAG, "No concepts found for user")
-                return null
+            Log.d(TAG, "User type: $userType")
+            
+            if (userType == "adult") {
+                // Adult users: tasks are in users/{userId}/tasks
+                getCurrentTaskForAdult(userId)
+            } else {
+                // Child users: tasks are in concepts/{conceptId}/tasks
+                getCurrentTaskForChild(userId, userDoc)
             }
-            
-            Log.d(TAG, "User concepts: $concepts")
-            
-            // Load current active task (using phone app structure)
-            val currentTime = LocalTime.now()
-            val today = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
-            
-            for (conceptId in concepts) {
-                val tasksSnapshot = firestore.collection("concepts")
-                    .document(conceptId)
-                    .collection("tasks")
-                    .get()
-                    .await()
-                
-                Log.d(TAG, "Concept $conceptId has ${tasksSnapshot.documents.size} tasks")
-                
-                for (taskDoc in tasksSnapshot.documents) {
-                    val task = taskDoc.data ?: continue
-                    val startTime = task["start_time"]?.toString()?.let { 
-                        try { LocalTime.parse(it) } catch (e: Exception) { null }
-                    }
-                    val endTime = task["end_time"]?.toString()?.let { 
-                        try { LocalTime.parse(it) } catch (e: Exception) { null }
-                    }
-                    val repetition = task["repetition"] as? String ?: "none"
-                    val customDates = task["custom_dates"] as? List<String> ?: emptyList()
-                    
-                    // Check if task is active now
-                    val isActiveToday = repetition == "daily" || today in customDates
-                    val isActiveTime = startTime != null && endTime != null && 
-                                     currentTime >= startTime && currentTime <= endTime
-                    
-                    if (isActiveToday && isActiveTime) {
-                        Log.d(TAG, "Found active task: ${task["title"]}")
-                        
-                        // Check if not already completed today
-                        val completionsSnapshot = firestore.collection("concepts")
-                            .document(conceptId)
-                            .collection("tasks")
-                            .document(taskDoc.id)
-                            .collection("completions")
-                            .whereEqualTo("userId", userId)
-                            .whereEqualTo("status", "done")
-                            .get()
-                            .await()
-                        
-                        val isCompletedToday = completionsSnapshot.documents.any { completion ->
-                            val completedAt = completion.getString("completed_at") ?: ""
-                            completedAt.startsWith(today)
-                        }
-                        
-                        if (!isCompletedToday) {
-                            val timeRemaining = java.time.Duration.between(currentTime, endTime).seconds
-                            
-                            return CurrentTask(
-                                id = taskDoc.id,
-                                title = task["title"]?.toString() ?: "Unknown Task",
-                                description = task["description"]?.toString() ?: "",
-                                startTime = startTime.toString(),
-                                endTime = endTime.toString(),
-                                timeRemaining = timeRemaining,
-                                isActive = true,
-                                conceptId = conceptId
-                            )
-                        }
-                    }
-                }
-            }
-            
-            Log.d(TAG, "No current active task found")
-            null
             
         } catch (e: Exception) {
             Log.e(TAG, "Error getting current task", e)
@@ -131,18 +65,234 @@ class FirebaseService {
     }
     
     /**
+     * Get current task for adult users (tasks in users/{userId}/tasks)
+     */
+    private suspend fun getCurrentTaskForAdult(userId: String): CurrentTask? {
+        Log.d(TAG, "Fetching adult tasks from users/$userId/tasks")
+        
+        val tasksSnapshot = firestore.collection("users")
+            .document(userId)
+            .collection("tasks")
+            .get()
+            .await()
+        
+        Log.d(TAG, "Found ${tasksSnapshot.documents.size} adult tasks")
+        
+        val currentTime = LocalTime.now()
+        val today = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
+        
+        for (taskDoc in tasksSnapshot.documents) {
+            val task = taskDoc.data ?: continue
+            
+            Log.d(TAG, "Checking adult task: ${task["title"]} (ID: ${taskDoc.id})")
+            Log.d(TAG, "Adult task data: $task")
+            
+            // Adult tasks use different field names - check both possible formats
+            val startTimeStr = task["startTime"]?.toString() ?: task["start_time"]?.toString()
+            val endTimeStr = task["endTime"]?.toString() ?: task["end_time"]?.toString()
+            
+            val startTime = startTimeStr?.let { 
+                try { 
+                    Log.d(TAG, "Parsing adult start time: $it")
+                    // Try parsing as LocalTime first, then as LocalDateTime
+                    if (it.contains("T")) {
+                        LocalDateTime.parse(it).toLocalTime()
+                    } else {
+                        LocalTime.parse(it)
+                    }
+                } catch (e: Exception) { 
+                    Log.e(TAG, "Failed to parse adult start time: $it", e)
+                    null 
+                }
+            }
+            
+            val endTime = endTimeStr?.let { 
+                try { 
+                    Log.d(TAG, "Parsing adult end time: $it")
+                    // Try parsing as LocalTime first, then as LocalDateTime
+                    if (it.contains("T")) {
+                        LocalDateTime.parse(it).toLocalTime()
+                    } else {
+                        LocalTime.parse(it)
+                    }
+                } catch (e: Exception) { 
+                    Log.e(TAG, "Failed to parse adult end time: $it", e)
+                    null 
+                }
+            }
+            
+            // Check if task is daily or for today
+            val isDaily = task["isDaily"] as? Boolean ?: false
+            val completedDates = task["completedDates"] as? List<String> ?: emptyList()
+            val isCompleted = task["completed"] as? Boolean ?: false
+            
+            Log.d(TAG, "Adult task details - startTime: $startTime, endTime: $endTime, isDaily: $isDaily, completed: $isCompleted")
+            Log.d(TAG, "Current time: $currentTime, today: $today")
+            
+            // Check if task is active now
+            val isActiveTime = startTime != null && endTime != null && 
+                             currentTime >= startTime && currentTime <= endTime
+            
+            val isActiveToday = if (isDaily) {
+                !completedDates.contains(today)
+            } else {
+                !isCompleted
+            }
+            
+            Log.d(TAG, "Adult task ${task["title"]}: isActiveToday=$isActiveToday, isActiveTime=$isActiveTime")
+            
+            if (isActiveToday && isActiveTime) {
+                Log.d(TAG, "✅ Found active adult task: ${task["title"]}")
+                
+                val timeRemaining = java.time.Duration.between(currentTime, endTime).seconds
+                
+                return CurrentTask(
+                    id = taskDoc.id,
+                    title = task["title"]?.toString() ?: "Unknown Task",
+                    description = task["description"]?.toString() ?: "",
+                    startTime = startTime.toString(),
+                    endTime = endTime.toString(),
+                    timeRemaining = timeRemaining,
+                    isActive = true,
+                    conceptId = "adult_task" // Adult tasks don't have conceptId
+                )
+            } else {
+                Log.d(TAG, "❌ Adult task ${task["title"]} not active now")
+            }
+        }
+        
+        Log.d(TAG, "No active adult task found")
+        return null
+    }
+    
+    /**
+     * Get current task for child users (tasks in concepts/{conceptId}/tasks)
+     */
+    private suspend fun getCurrentTaskForChild(userId: String, userDoc: com.google.firebase.firestore.DocumentSnapshot): CurrentTask? {
+        val concepts = userDoc.get("concepts") as? List<String> ?: emptyList()
+        
+        if (concepts.isEmpty()) {
+            Log.d(TAG, "No concepts found for child user")
+            return null
+        }
+        
+        Log.d(TAG, "Child user concepts: $concepts")
+        
+        // Load current active task (using phone app structure)
+        val currentTime = LocalTime.now()
+        val today = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
+        
+        for (conceptId in concepts) {
+            val tasksSnapshot = firestore.collection("concepts")
+                .document(conceptId)
+                .collection("tasks")
+                .get()
+                .await()
+            
+            Log.d(TAG, "Concept $conceptId has ${tasksSnapshot.documents.size} tasks")
+            
+            for (taskDoc in tasksSnapshot.documents) {
+                val task = taskDoc.data ?: continue
+                
+                Log.d(TAG, "Checking child task: ${task["title"]} (ID: ${taskDoc.id})")
+                Log.d(TAG, "Child task data: $task")
+                
+                val startTime = task["start_time"]?.toString()?.let { 
+                    try { 
+                        Log.d(TAG, "Parsing child start_time: $it")
+                        LocalTime.parse(it) 
+                    } catch (e: Exception) { 
+                        Log.e(TAG, "Failed to parse child start_time: $it", e)
+                        null 
+                    }
+                }
+                val endTime = task["end_time"]?.toString()?.let { 
+                    try { 
+                        Log.d(TAG, "Parsing child end_time: $it")
+                        LocalTime.parse(it) 
+                    } catch (e: Exception) { 
+                        Log.e(TAG, "Failed to parse child end_time: $it", e)
+                        null 
+                    }
+                }
+                val repetition = task["repetition"] as? String ?: "none"
+                val customDates = task["custom_dates"] as? List<String> ?: emptyList()
+                
+                Log.d(TAG, "Child task details - startTime: $startTime, endTime: $endTime, repetition: $repetition, customDates: $customDates")
+                Log.d(TAG, "Current time: $currentTime, today: $today")
+                
+                // Check if task is active now
+                val isActiveToday = repetition == "daily" || today in customDates
+                val isActiveTime = startTime != null && endTime != null && 
+                                 currentTime >= startTime && currentTime <= endTime
+                
+                Log.d(TAG, "Child task ${task["title"]}: isActiveToday=$isActiveToday, isActiveTime=$isActiveTime")
+                
+                if (isActiveToday && isActiveTime) {
+                    Log.d(TAG, "Found active child task: ${task["title"]}")
+                    
+                    // Check if not already completed today
+                    val completionsSnapshot = firestore.collection("concepts")
+                        .document(conceptId)
+                        .collection("tasks")
+                        .document(taskDoc.id)
+                        .collection("completions")
+                        .whereEqualTo("userId", userId)
+                        .whereEqualTo("status", "done")
+                        .get()
+                        .await()
+                    
+                    Log.d(TAG, "Found ${completionsSnapshot.documents.size} completions for child task ${taskDoc.id}")
+                    
+                    val isCompletedToday = completionsSnapshot.documents.any { completion ->
+                        val completedAt = completion.getString("completed_at") ?: ""
+                        Log.d(TAG, "Child completion completed_at: $completedAt, today: $today")
+                        completedAt.startsWith(today)
+                    }
+                    
+                    Log.d(TAG, "Child task ${task["title"]}: isCompletedToday=$isCompletedToday")
+                    
+                    if (!isCompletedToday) {
+                        val timeRemaining = java.time.Duration.between(currentTime, endTime).seconds
+                        
+                        Log.d(TAG, "✅ Returning active child task: ${task["title"]} with ${timeRemaining}s remaining")
+                        
+                        return CurrentTask(
+                            id = taskDoc.id,
+                            title = task["title"]?.toString() ?: "Unknown Task",
+                            description = task["description"]?.toString() ?: "",
+                            startTime = startTime.toString(),
+                            endTime = endTime.toString(),
+                            timeRemaining = timeRemaining,
+                            isActive = true,
+                            conceptId = conceptId
+                        )
+                    } else {
+                        Log.d(TAG, "❌ Child task ${task["title"]} already completed today")
+                    }
+                } else {
+                    Log.d(TAG, "❌ Child task ${task["title"]} not active now")
+                }
+            }
+        }
+        
+        Log.d(TAG, "No current active child task found")
+        return null
+    }
+    
+    /**
      * Get current user ID from auth manager
      */
     private fun getCurrentUserId(): String? {
-        // First try to get from Firebase Auth (if properly authenticated)
-        val firebaseUserId = auth.currentUser?.uid
-        if (firebaseUserId != null) {
-            Log.d(TAG, "Using Firebase Auth user ID: $firebaseUserId")
-            return firebaseUserId
+        // Use the WearAuthManager to get the proper user ID
+        val userId = authManager.getCurrentUserId()
+        if (userId != null) {
+            Log.d(TAG, "Using WearAuthManager user ID: $userId")
+            return userId
         }
         
-        // Fallback to hardcoded user ID (for shared user approach)
-        Log.d(TAG, "Using fallback user ID: BDl7TNChmYdqSWdd1a3q1ySC2YH2")
+        // Fallback to hardcoded user ID only if auth manager fails
+        Log.w(TAG, "WearAuthManager returned null, using fallback user ID: BDl7TNChmYdqSWdd1a3q1ySC2YH2")
         return "BDl7TNChmYdqSWdd1a3q1ySC2YH2"
     }
     
@@ -288,7 +438,7 @@ class FirebaseService {
     }
     
     /**
-     * Complete a task from the watch
+     * Complete a task from the watch (supports both adult and child users)
      */
     suspend fun completeTask(taskId: String, conceptId: String): Result<Unit> {
         return try {
@@ -297,7 +447,85 @@ class FirebaseService {
                 return Result.failure(Exception("No user ID available"))
             }
             
-            Log.d(TAG, "Completing task: $taskId for user: $userId")
+            Log.d(TAG, "Completing task: $taskId for user: $userId, conceptId: $conceptId")
+            
+            // Get user type to determine completion structure
+            val userDoc = firestore.collection("users").document(userId).get().await()
+            val userType = userDoc.getString("type") ?: "child"
+            
+            Log.d(TAG, "Completing task for user type: $userType")
+            
+            if (userType == "adult") {
+                // Adult users: update task completion in users/{userId}/tasks/{taskId}
+                completeAdultTask(userId, taskId)
+            } else {
+                // Child users: create completion in concepts/{conceptId}/tasks/{taskId}/completions
+                completeChildTask(userId, taskId, conceptId)
+            }
+            
+        } catch (e: Exception) {
+            Log.e(TAG, "Error completing task", e)
+            Result.failure(e)
+        }
+    }
+    
+    /**
+     * Complete task for adult users
+     */
+    private suspend fun completeAdultTask(userId: String, taskId: String): Result<Unit> {
+        return try {
+            Log.d(TAG, "Completing adult task: $taskId")
+            
+            // Get the task to check if it's daily
+            val taskDoc = firestore.collection("users")
+                .document(userId)
+                .collection("tasks")
+                .document(taskId)
+                .get()
+                .await()
+            
+            val isDaily = taskDoc.getBoolean("isDaily") ?: false
+            val today = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
+            
+            if (isDaily) {
+                // For daily tasks, add today to completedDates array
+                val completedDates = taskDoc.get("completedDates") as? List<String> ?: emptyList()
+                val updatedDates = completedDates + today
+                
+                firestore.collection("users")
+                    .document(userId)
+                    .collection("tasks")
+                    .document(taskId)
+                    .update("completedDates", updatedDates)
+                    .await()
+                
+                Log.d(TAG, "✅ Adult daily task completed, added date: $today")
+            } else {
+                // For one-time tasks, mark as completed
+                firestore.collection("users")
+                    .document(userId)
+                    .collection("tasks")
+                    .document(taskId)
+                    .update("completed", true)
+                    .await()
+                
+                Log.d(TAG, "✅ Adult one-time task marked as completed")
+            }
+            
+            Result.success(Unit)
+            
+        } catch (e: Exception) {
+            Log.e(TAG, "Error completing adult task", e)
+            Result.failure(e)
+        }
+    }
+    
+    /**
+     * Complete task for child users
+     */
+    private suspend fun completeChildTask(userId: String, taskId: String, conceptId: String): Result<Unit> {
+        return try {
+            Log.d(TAG, "Completing child task: $taskId in concept: $conceptId")
             
             // Use the same structure as phone app: concepts/{conceptId}/tasks/{taskId}/completions/{completionId}
             val completionId = "${userId}_${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"))}"
@@ -318,11 +546,11 @@ class FirebaseService {
                 .set(completionData)
                 .await()
             
-            Log.d(TAG, "Task completed successfully")
+            Log.d(TAG, "✅ Child task completion record created")
             Result.success(Unit)
             
         } catch (e: Exception) {
-            Log.e(TAG, "Error completing task", e)
+            Log.e(TAG, "Error completing child task", e)
             Result.failure(e)
         }
     }
@@ -542,6 +770,51 @@ class FirebaseService {
         } catch (e: Exception) {
             Log.e(TAG, "Error calculating time remaining", e)
             0L
+        }
+    }
+    
+    /**
+     * Sync health record to Firebase health_data collection
+     * Same collection structure as Android app
+     */
+    suspend fun syncHealthRecord(healthRecord: FirebaseHealthRecord): Result<Unit> {
+        return try {
+            val userId = getCurrentUserId()
+            if (userId == null) {
+                Log.e(TAG, "❌ Cannot sync health record - no user ID available")
+                return Result.failure(Exception("No user ID available"))
+            }
+            
+            Log.d(TAG, "🔄 Syncing health record to Firebase for user: $userId")
+            Log.d(TAG, "📊 Health data: steps=${healthRecord.steps}, hr=${healthRecord.heartRateAvg}, sleep=${healthRecord.sleepTotal}")
+            
+            // Create health record document with same structure as Android app
+            val healthData = mapOf(
+                "userId" to userId,
+                "timestamp" to healthRecord.timestamp,
+                "steps" to healthRecord.steps,
+                "stepsGoal" to healthRecord.stepsGoal,
+                "heartRateAvg" to healthRecord.heartRateAvg,
+                "heartRateMax" to healthRecord.heartRateMax,
+                "heartRateMin" to healthRecord.heartRateMin,
+                "sleepTotal" to healthRecord.sleepTotal,
+                "source" to healthRecord.source
+            )
+            
+            Log.d(TAG, "💾 Saving to health_data collection with userId: $userId")
+            
+            // Add to health_data collection (same as Android app)
+            val docRef = firestore.collection("health_data")
+                .add(healthData)
+                .await()
+            
+            Log.d(TAG, "✅ Health record synced successfully to health_data collection (doc: ${docRef.id})")
+            Log.d(TAG, "🔍 Android app should now see this record for user: $userId")
+            Result.success(Unit)
+            
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Failed to sync health record to Firebase", e)
+            Result.failure(e)
         }
     }
 }

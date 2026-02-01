@@ -658,7 +658,7 @@
 
         <!-- Notification Icon -->
         <div class="notification-container">
-          <button class="notification-btn" onclick="toggleNotifications()">
+          <button class="notification-btn" id="notificationBtn">
             <i data-lucide="bell"></i>
             <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
           </button>
@@ -975,13 +975,55 @@
     document.addEventListener('DOMContentLoaded', function () {
       lucide.createIcons();
 
-      // Start unified notification checking if user is logged in
+      // Set up notification button event listener
+      const notificationBtn = document.getElementById('notificationBtn');
+      if (notificationBtn) {
+        notificationBtn.addEventListener('click', toggleNotifications);
+      }
+
+      // Start unified notification checking if user is logged in and sync is enabled
       if (document.getElementById('notificationBadge')) {
-        console.log('🔔 Starting unified notification polling every 10 seconds...');
-        checkAllNotifications(); // Initial check
-        setInterval(checkAllNotifications, 10000); // Check every 10 seconds
+        // Check if sync is enabled by looking for the sync toggle (only exists in settings page)
+        const syncToggle = document.getElementById('sync-enabled');
+        let syncEnabled = true; // Default to enabled
+
+        if (syncToggle) {
+          // We're on the settings page, use the toggle state
+          syncEnabled = syncToggle.checked;
+        } else {
+          // We're on another page, check user preference from server
+          fetch('/get_sync_preference')
+            .then(response => response.json())
+            .then(data => {
+              if (data.sync_enabled !== undefined) {
+                syncEnabled = data.sync_enabled;
+                if (syncEnabled) {
+                  startNotificationPolling();
+                }
+              } else {
+                // Default to enabled if no preference found
+                startNotificationPolling();
+              }
+            })
+            .catch(error => {
+              console.error('Error getting sync preference:', error);
+              // Default to enabled on error
+              startNotificationPolling();
+            });
+          return; // Exit early, polling will be started by the fetch callback
+        }
+
+        if (syncEnabled) {
+          startNotificationPolling();
+        }
       }
     });
+
+    function startNotificationPolling() {
+      console.log('🔔 Starting unified notification polling every 10 seconds...');
+      checkAllNotifications(); // Initial check
+      setInterval(checkAllNotifications, 10000); // Check every 10 seconds
+    }
   </script>
 </body>
 

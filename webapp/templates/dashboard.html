@@ -77,10 +77,6 @@
       <i data-lucide="plus"></i>
       Create New Class
     </a>
-    <a href="{{ url_for('settings') }}" class="btn btn-outline">
-      <i data-lucide="settings"></i>
-      Settings
-    </a>
     <button onclick="testEmergencyWithGPS()" class="btn" style="background: #dc2626; color: white; margin-left: 1rem;">
       <i data-lucide="map-pin"></i>
       Test Emergency + GPS
@@ -608,20 +604,19 @@
     });
 
     // Poll for emergency alerts using server-side endpoint (like notifications)
+    // Emergency alerts are now handled by the unified notification system in base.html
+    // These variables are kept for backward compatibility but may not be actively used
     let lastEmergencyCheck = 0;
     let shownEmergencies = new Set(); // Track which emergencies we've already shown
-
-    // Emergency alerts are now handled by the unified notification system in base.html
     // This code is kept for backward compatibility but is no longer actively used
 
     // Initialize icons
     lucide.createIcons();
   });
 
-  let currentEmergencyData = null;
-
   // Emergency alert functions are now handled by the unified notification system in base.html
   // These functions are kept for the emergency modal functionality
+  // Note: currentEmergencyData is declared in base.html and available globally
 
   function showEmergencyDetails() {
     if (!currentEmergencyData) return;

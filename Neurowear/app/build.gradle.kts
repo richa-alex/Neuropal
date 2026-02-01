@@ -85,6 +85,12 @@ dependencies {
     // Google Play Services for Location
     implementation("com.google.android.gms:play-services-location:21.0.1")
     
+    // Health Services API for direct sensor access
+    implementation("androidx.health:health-services-client:1.0.0")
+    
+    // Guava for ListenableFuture (required by Health Services)
+    implementation("com.google.guava:guava:31.1-android")
+    
     // OkHttp for Twilio SMS API calls
     implementation("com.squareup.okhttp3:okhttp:4.11.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.11.0")

@@ -7,6 +7,7 @@ import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.example.neurowear.data.FirebaseDataClient
+import com.example.neurowear.data.WearHealthManager
 import com.example.neurowear.presentation.MainActivity
 import com.example.neurowear.presentation.screens.*
 import com.example.neurowear.sensors.FallDetectionService
@@ -23,6 +24,8 @@ object WearDestinations {
     const val EMERGENCY = "emergency"
     const val FALL_DETECTION = "fall_detection"
     const val FALL_DEBUG = "fall_debug"
+    const val HEALTH_DEBUG = "health_debug"
+    const val TASK_DEBUG = "task_debug"
 }
 
 /**
@@ -42,6 +45,11 @@ fun WearNavigation(
     
     // User state management
     var currentUser by remember { mutableStateOf<PredefinedUser?>(null) }
+    
+    // Health collection state - app-wide like fall detection
+    val healthManager = remember { WearHealthManager(activity) }
+    val healthData by healthManager.healthData.collectAsState()
+    var healthSyncEnabled by remember { mutableStateOf(false) }
     
     // Fall detection state - only for non-ADULT_1 users
     var fallDetectionEnabled by remember { mutableStateOf(true) }
@@ -68,6 +76,33 @@ fun WearNavigation(
         } else {
             // Disable fall detection for ADULT_1 users
             fallDetectionService?.stopMonitoring()
+        }
+    }
+    
+    // Health collection management - app-wide like fall detection
+    LaunchedEffect(currentUser, healthSyncEnabled) {
+        if (currentUser != null && healthSyncEnabled) {
+            // Start health collection when user is logged in and toggle is enabled
+            Log.d("WearNavigation", "Starting health collection for user: ${currentUser?.displayName}")
+            val started = healthManager.startHealthCollection()
+            if (started) {
+                // Start 5-minute sync cycle
+                healthManager.startPeriodicFirebaseSync(firebaseDataClient, currentUser?.id ?: "unknown")
+            }
+        } else {
+            // Stop health collection when user logs out or toggle is disabled
+            Log.d("WearNavigation", "Stopping health collection")
+            healthManager.stopHealthCollection()
+        }
+    }
+    
+    // Load health sync preference when user changes
+    LaunchedEffect(currentUser) {
+        currentUser?.let { user ->
+            // Load user's health sync preference from SharedPreferences
+            val prefs = activity.getSharedPreferences("wear_health_prefs", android.content.Context.MODE_PRIVATE)
+            healthSyncEnabled = prefs.getBoolean("health_sync_${user.id}", false)
+            Log.d("WearNavigation", "Loaded health sync preference for ${user.displayName}: $healthSyncEnabled")
         }
     }
     
@@ -151,6 +186,8 @@ fun WearNavigation(
                 showEmergencyFeatures = showEmergencyFeatures,
                 fallDetectionEnabled = fallDetectionEnabled,
                 fallDetectionMonitoring = if (showEmergencyFeatures) fallDetectionService?.isMonitoringActive() ?: false else false,
+                healthSyncEnabled = healthSyncEnabled,
+                healthData = healthData,
                 onCurrentTaskClick = {
                     if (wearData?.currentTask != null) {
                         navController.navigate(WearDestinations.CURRENT_TASK)
@@ -172,6 +209,15 @@ fun WearNavigation(
                         sensorStatus = fallDetectionService?.getSensorStatus() ?: mapOf()
                     }
                 },
+                onHealthSyncToggle = { enabled ->
+                    // Save preference and update state
+                    currentUser?.let { user ->
+                        val prefs = activity.getSharedPreferences("wear_health_prefs", android.content.Context.MODE_PRIVATE)
+                        prefs.edit().putBoolean("health_sync_${user.id}", enabled).apply()
+                        healthSyncEnabled = enabled
+                        Log.d("WearNavigation", "Health sync toggled for ${user.displayName}: $enabled")
+                    }
+                },
                 onFallDebugClick = {
                     if (showEmergencyFeatures) {
                         navController.navigate(WearDestinations.FALL_DEBUG)
@@ -187,6 +233,12 @@ fun WearNavigation(
                             location = "Test Fall"
                         )
                     }
+                },
+                onHealthDebugClick = {
+                    navController.navigate(WearDestinations.HEALTH_DEBUG)
+                },
+                onTaskDebugClick = {
+                    navController.navigate(WearDestinations.TASK_DEBUG)
                 },
                 sensorStatus = sensorStatus,
                 onRefreshClick = {
@@ -225,6 +277,24 @@ fun WearNavigation(
         composable(WearDestinations.FALL_DEBUG) {
             FallDebugScreen(
                 fallDetectionService = fallDetectionService,
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+        
+        composable(WearDestinations.HEALTH_DEBUG) {
+            HealthDebugScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+        
+        composable(WearDestinations.TASK_DEBUG) {
+            TaskDebugScreen(
+                wearData = wearData,
+                firebaseDataClient = firebaseDataClient,
                 onBackClick = {
                     navController.popBackStack()
                 }

@@ -38,6 +38,53 @@ def format_time_for_display(time_24):
     return convert_24_to_12_hour(time_24)
 
 
+# Caregiver Notification Cache Management
+def load_caregiver_cache(caregiver_id):
+    """Load caregiver notification cache from JSON file"""
+    cache_file = 'caregiver.json'
+    
+    try:
+        if os.path.exists(cache_file):
+            with open(cache_file, 'r') as f:
+                cache_data = json.load(f)
+                
+            # Check if this is for the current caregiver
+            if cache_data.get('caregiver_id') == caregiver_id:
+                # Convert sets back from lists
+                cache_data['seen_notifications'] = set(cache_data.get('seen_notifications', []))
+                cache_data['seen_emergencies'] = set(cache_data.get('seen_emergencies', []))
+                return cache_data
+    except Exception as e:
+        print(f"Error loading caregiver cache: {e}")
+    
+    # Return new cache for this caregiver
+    return {
+        'caregiver_id': caregiver_id,
+        'seen_notifications': set(),
+        'seen_emergencies': set(),
+        'last_updated': datetime.now().isoformat()
+    }
+
+def save_caregiver_cache(caregiver_id, cache_data):
+    """Save caregiver notification cache to JSON file"""
+    cache_file = 'caregiver.json'
+    
+    try:
+        # Convert sets to lists for JSON serialization
+        cache_to_save = {
+            'caregiver_id': caregiver_id,
+            'seen_notifications': list(cache_data.get('seen_notifications', set())),
+            'seen_emergencies': list(cache_data.get('seen_emergencies', set())),
+            'last_updated': datetime.now().isoformat()
+        }
+        
+        with open(cache_file, 'w') as f:
+            json.dump(cache_to_save, f, indent=2)
+            
+    except Exception as e:
+        print(f"Error saving caregiver cache: {e}")
+
+
 # Pyrebase Config
 pyrebase_config = {
     "apiKey": "AIzaSyCLvj76dTgyPZdbTVF8GkvGQLQTJG9cL6w",
@@ -130,6 +177,21 @@ def login():
                 return render_template("login.html")
             session['user'] = uid
             session['type'] = user_doc["type"]
+            
+            # Clear notification cache if different caregiver logs in
+            cache_file = 'caregiver.json'
+            try:
+                if os.path.exists(cache_file):
+                    with open(cache_file, 'r') as f:
+                        cache_data = json.load(f)
+                    
+                    # If cache is for a different caregiver, clear it
+                    if cache_data.get('caregiver_id') != uid:
+                        os.remove(cache_file)
+                        print(f"Cleared notification cache for previous caregiver")
+            except Exception as e:
+                print(f"Error checking/clearing cache: {e}")
+            
             return redirect(url_for("dashboard"))
         except Exception as e:
             flash("Login failed: " + str(e), 'danger')
@@ -933,6 +995,56 @@ def ai_feedback(concept_id, child_id):
         print(e)
         return jsonify({"error": f"Error getting AI feedback: {str(e)}"}), 500
 
+@app.route('/concept/<concept_id>/child/<child_id>/health_data')
+def child_health_data(concept_id, child_id):
+    if 'user' not in session or session['type'] != 'caregiver':
+        return jsonify({"error": "Unauthorized"}), 401
+    
+    try:
+        # Get today's date
+        today = datetime.now().strftime('%Y-%m-%d')
+        
+        # Get health records for today
+        health_ref = db.collection('health_data')
+        health_query = health_ref.where('userId', '==', child_id).order_by('timestamp', direction=firestore.Query.DESCENDING).limit(50)
+        health_docs = health_query.stream()
+        
+        health_records = []
+        for doc in health_docs:
+            record = doc.to_dict()
+            record['id'] = doc.id
+            
+            # Filter for today's records
+            record_date = record.get('timestamp', '')[:10]  # Get YYYY-MM-DD part
+            if record_date == today:
+                health_records.append(record)
+        
+        # Get tasks for correlation
+        tasks_ref = db.collection('concepts').document(concept_id).collection('tasks')
+        tasks = tasks_ref.stream()
+        
+        task_data = []
+        for task in tasks:
+            task_dict = task.to_dict()
+            task_dict['id'] = task.id
+            
+            # Check if task is for today
+            repetition = task_dict.get('repetition', 'none')
+            custom_dates = task_dict.get('custom_dates', [])
+            
+            if repetition == 'daily' or today in custom_dates:
+                task_data.append(task_dict)
+        
+        return jsonify({
+            'health_records': health_records,
+            'tasks': task_data,
+            'date': today
+        })
+        
+    except Exception as e:
+        print(f"Error in child_health_data: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
 @app.route('/get_all_notifications')
 def get_all_notifications():
     if 'user' not in session or session['type'] != 'caregiver':
@@ -941,6 +1053,9 @@ def get_all_notifications():
     user_id = session['user']
     current_time = datetime.now(pytz.UTC)
     ten_seconds_ago = current_time - timedelta(seconds=10)
+    
+    # Load or create caregiver notification cache
+    caregiver_cache = load_caregiver_cache(user_id)
     
     # Get caregiver's concepts
     concepts = db.collection("concepts").where("caregiver_id", "==", user_id).stream()
@@ -973,7 +1088,8 @@ def get_all_notifications():
         child_ids.append(child_id)
         child_data_map[child_id] = child_data
     
-    # 1. Get recent task completion notifications (last 10 seconds)
+    # 1. Get ALL task completion notifications and filter new ones
+    new_task_notifications = []
     for concept_id in concept_ids:
         concept_data = concept_data_map[concept_id]
         
@@ -984,7 +1100,7 @@ def get_all_notifications():
             task_id = task.id
             task_data = task.to_dict()
             
-            # Get recent completions (last 10 seconds)
+            # Get ALL completions for this task
             completions = db.collection("concepts").document(concept_id).collection("tasks").document(task_id).collection("completions").stream()
             
             for completion in completions:
@@ -994,88 +1110,129 @@ def get_all_notifications():
                 if completion_data.get('status') == 'done' and child_id:
                     completed_at_str = completion_data.get('completed_at')
                     
-                    # Parse completion time and check if it's within last 10 seconds
-                    try:
-                        if completed_at_str:
-                            # Handle different datetime formats
-                            if isinstance(completed_at_str, str):
-                                try:
-                                    completed_at = datetime.fromisoformat(completed_at_str.replace('Z', '+00:00'))
-                                except ValueError:
-                                    # Try parsing as timestamp
+                    # Create unique notification ID
+                    notification_id = f"task_{concept_id}_{task_id}_{child_id}_{completion.id}"
+                    
+                    # Check if this notification is new (not in cache)
+                    if notification_id not in caregiver_cache.get('seen_notifications', set()):
+                        try:
+                            if completed_at_str:
+                                # Handle different datetime formats
+                                if isinstance(completed_at_str, str):
                                     try:
-                                        timestamp = float(completed_at_str)
-                                        completed_at = datetime.fromtimestamp(timestamp, tz=pytz.UTC)
+                                        completed_at = datetime.fromisoformat(completed_at_str.replace('Z', '+00:00'))
                                     except ValueError:
-                                        continue
-                            else:
-                                continue
-                            
-                            # Ensure timezone awareness
-                            if completed_at.tzinfo is None:
-                                completed_at = completed_at.replace(tzinfo=pytz.UTC)
-                            
-                            # Only include if completed in last 10 seconds
-                            if completed_at >= ten_seconds_ago:
-                                child_name = child_data_map.get(child_id, {}).get('name', 'Unknown')
-                                completion_type = completion_data.get('completion_type', 'ontime')
+                                        # Try parsing as timestamp
+                                        try:
+                                            timestamp = float(completed_at_str)
+                                            completed_at = datetime.fromtimestamp(timestamp, tz=pytz.UTC)
+                                        except ValueError:
+                                            continue
+                                else:
+                                    continue
                                 
-                                response_data["task_notifications"].append({
-                                    'id': f"{concept_id}_{task_id}_{child_id}_{int(completed_at.timestamp())}",
-                                    'child_name': child_name,
-                                    'task_title': task_data.get('title', 'Unknown Task'),
-                                    'concept_name': concept_data.get('name', 'Unknown Concept'),
-                                    'completion_type': completion_type,
-                                    'completed_at': completed_at_str,
-                                    'timestamp': completed_at_str
-                                })
-                    except Exception as e:
-                        # Skip invalid completion records
-                        continue
+                                # Ensure timezone awareness
+                                if completed_at.tzinfo is None:
+                                    completed_at = completed_at.replace(tzinfo=pytz.UTC)
+                                
+                                # Only show notifications from last 10 seconds (new ones)
+                                if completed_at >= ten_seconds_ago:
+                                    child_name = child_data_map.get(child_id, {}).get('name', 'Unknown')
+                                    completion_type = completion_data.get('completion_type', 'ontime')
+                                    
+                                    notification = {
+                                        'id': notification_id,
+                                        'child_name': child_name,
+                                        'task_title': task_data.get('title', 'Unknown Task'),
+                                        'concept_name': concept_data.get('name', 'Unknown Concept'),
+                                        'completion_type': completion_type,
+                                        'completed_at': completed_at_str,
+                                        'timestamp': completed_at_str
+                                    }
+                                    
+                                    new_task_notifications.append(notification)
+                                    response_data["task_notifications"].append(notification)
+                                    
+                                    # Add to cache
+                                    caregiver_cache['seen_notifications'].add(notification_id)
+                        except Exception as e:
+                            # Skip invalid completion records
+                            continue
     
-    # 2. Get recent emergency alerts (last 10 seconds)
+    # 2. Get ALL emergency alerts and filter new ones
+    new_emergency_alerts = []
     for child_id in child_ids:
         location_doc = db.collection("locations").document(child_id).get()
         if location_doc.exists:
             location_data = location_doc.to_dict()
             
-            # Check if it's an emergency and recent
+            # Check if it's an emergency
             if location_data.get('emergency', False):
                 timestamp = location_data.get('timestamp')
                 
-                try:
-                    # Handle timestamp (usually in milliseconds)
-                    if isinstance(timestamp, (int, float)):
-                        if timestamp > 1000000000000:  # Milliseconds
-                            emergency_time = datetime.fromtimestamp(timestamp / 1000, tz=pytz.UTC)
-                        else:  # Seconds
-                            emergency_time = datetime.fromtimestamp(timestamp, tz=pytz.UTC)
-                    else:
-                        continue
-                    
-                    # Only include if emergency occurred in last 10 seconds
-                    if emergency_time >= ten_seconds_ago:
-                        child_name = child_data_map.get(child_id, {}).get('name', 'Unknown')
+                # Create unique emergency ID
+                emergency_id = f"emergency_{child_id}_{timestamp}"
+                
+                # Check if this emergency is new (not in cache)
+                if emergency_id not in caregiver_cache.get('seen_emergencies', set()):
+                    try:
+                        # Handle timestamp (usually in milliseconds)
+                        if isinstance(timestamp, (int, float)):
+                            if timestamp > 1000000000000:  # Milliseconds
+                                emergency_time = datetime.fromtimestamp(timestamp / 1000, tz=pytz.UTC)
+                            else:  # Seconds
+                                emergency_time = datetime.fromtimestamp(timestamp, tz=pytz.UTC)
+                        else:
+                            continue
                         
-                        response_data["emergency_alerts"].append({
-                            'child_id': child_id,
-                            'child_name': child_name,
-                            'latitude': location_data.get('latitude'),
-                            'longitude': location_data.get('longitude'),
-                            'accuracy': location_data.get('accuracy'),
-                            'timestamp': timestamp,
-                            'source': location_data.get('source', 'unknown'),
-                            'confidence': location_data.get('confidence', 'Unknown')
-                        })
-                except Exception as e:
-                    # Skip invalid emergency records
-                    continue
+                        # Only show emergencies from last 10 seconds (new ones)
+                        if emergency_time >= ten_seconds_ago:
+                            child_name = child_data_map.get(child_id, {}).get('name', 'Unknown')
+                            
+                            emergency = {
+                                'id': emergency_id,
+                                'child_id': child_id,
+                                'child_name': child_name,
+                                'latitude': location_data.get('latitude'),
+                                'longitude': location_data.get('longitude'),
+                                'accuracy': location_data.get('accuracy'),
+                                'timestamp': timestamp,
+                                'source': location_data.get('source', 'unknown'),
+                                'confidence': location_data.get('confidence', 'Unknown')
+                            }
+                            
+                            new_emergency_alerts.append(emergency)
+                            response_data["emergency_alerts"].append(emergency)
+                            
+                            # Add to cache
+                            caregiver_cache['seen_emergencies'].add(emergency_id)
+                    except Exception as e:
+                        # Skip invalid emergency records
+                        continue
+    
+    # Update cache with new notifications
+    if new_task_notifications or new_emergency_alerts:
+        save_caregiver_cache(user_id, caregiver_cache)
     
     # Sort notifications by timestamp (most recent first)
     response_data["task_notifications"].sort(key=lambda x: x.get('timestamp', ''), reverse=True)
     response_data["emergency_alerts"].sort(key=lambda x: x.get('timestamp', 0), reverse=True)
     
     return jsonify(response_data)
+
+@app.route('/clear_notification_cache', methods=['POST'])
+def clear_notification_cache():
+    """Clear the caregiver notification cache (useful when switching caregivers)"""
+    if 'user' not in session or session['type'] != 'caregiver':
+        return jsonify({"error": "Unauthorized"}), 401
+    
+    try:
+        cache_file = 'caregiver.json'
+        if os.path.exists(cache_file):
+            os.remove(cache_file)
+        return jsonify({"success": True, "message": "Notification cache cleared"})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 @app.route('/get_notifications')
 def get_notifications():
@@ -1270,6 +1427,47 @@ def debug_user_assignment():
         "is_child_assigned": any(concept_id in child_data.get('concepts', []) for concept_id in concept_ids) if child_data else False
     })
 
+@app.route('/get_sync_preference')
+def get_sync_preference():
+    """Get the caregiver's notification sync preference"""
+    if 'user' not in session or session['type'] != 'caregiver':
+        return jsonify({"error": "Unauthorized"}), 401
+    
+    try:
+        user_id = session['user']
+        user_doc = db.collection('users').document(user_id).get()
+        
+        if user_doc.exists:
+            user_data = user_doc.to_dict()
+            sync_enabled = user_data.get('sync_enabled', True)  # Default to True
+        else:
+            sync_enabled = True
+            
+        return jsonify({"sync_enabled": sync_enabled})
+    except Exception as e:
+        return jsonify({"error": str(e), "sync_enabled": True}), 500
+
+@app.route('/update_sync_preference', methods=['POST'])
+def update_sync_preference():
+    """Update the caregiver's notification sync preference"""
+    if 'user' not in session or session['type'] != 'caregiver':
+        return jsonify({"error": "Unauthorized"}), 401
+    
+    try:
+        data = request.get_json()
+        sync_enabled = data.get('sync_enabled', True)
+        user_id = session['user']
+        
+        # Update user document with sync preference
+        user_ref = db.collection('users').document(user_id)
+        user_ref.update({
+            'sync_enabled': sync_enabled
+        })
+        
+        return jsonify({"success": True, "sync_enabled": sync_enabled})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 @app.route('/settings', methods=['GET', 'POST'])
 def settings():
     if 'user' not in session or session['type'] != 'caregiver':
@@ -1300,11 +1498,15 @@ def settings():
     try:
         user_doc = db.collection('users').document(user_id).get()
         user_data = user_doc.to_dict() if user_doc.exists else {}
+        
+        # Get sync preference (default to True if not set)
+        sync_enabled = user_data.get('sync_enabled', True)
     except Exception as e:
         user_data = {}
+        sync_enabled = True
         flash(f"Error loading settings: {str(e)}", 'danger')
     
-    return render_template("settings.html", user_data=user_data)
+    return render_template("settings.html", user_data=user_data, sync_enabled=sync_enabled)
 
 @app.route('/logout')
 def logout():

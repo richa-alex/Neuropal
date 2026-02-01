@@ -17,8 +17,8 @@ import kotlinx.coroutines.flow.onEach
  */
 class FirebaseDataClient(private val context: Context) : WearDataClient {
     
-    private val firebaseService = FirebaseService()
     private val authManager = WearAuthManager(context)
+    private val firebaseService = FirebaseService(authManager)
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     
     private val _wearData = MutableStateFlow<WearAppData?>(null)
@@ -195,6 +195,28 @@ class FirebaseDataClient(private val context: Context) : WearDataClient {
             result
         } catch (e: Exception) {
             Log.e(TAG, "Error completing task", e)
+            Result.failure(e)
+        }
+    }
+    
+    /**
+     * Sync health record to Firebase
+     */
+    suspend fun syncHealthRecord(healthRecord: FirebaseHealthRecord): Result<Unit> {
+        Log.d(TAG, "Syncing health record to Firebase: steps=${healthRecord.steps}, hr=${healthRecord.heartRateAvg}")
+        
+        return try {
+            val result = firebaseService.syncHealthRecord(healthRecord)
+            
+            if (result.isSuccess) {
+                Log.d(TAG, "✅ Health record synced successfully")
+            } else {
+                Log.e(TAG, "❌ Failed to sync health record: ${result.exceptionOrNull()?.message}")
+            }
+            
+            result
+        } catch (e: Exception) {
+            Log.e(TAG, "Error syncing health record", e)
             Result.failure(e)
         }
     }
