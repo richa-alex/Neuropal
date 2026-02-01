@@ -285,30 +285,9 @@ class PhoneDataService(private val context: Context) : DataClient.OnDataChangedL
     }
     
     private suspend fun getEmergencyContacts(): List<EmergencyContact> {
-        val userId = auth.currentUser?.uid ?: return getDefaultEmergencyContacts()
-        
-        try {
-            Log.d(TAG, "Getting emergency contacts for user: $userId")
-            
-            val userDoc = db.collection("users").document(userId).get().await()
-            val emergencyContactsData = userDoc.get("emergency_contacts") as? List<Map<String, Any>>
-            
-            return if (emergencyContactsData != null && emergencyContactsData.isNotEmpty()) {
-                emergencyContactsData.map { contact ->
-                    EmergencyContact(
-                        name = contact["name"]?.toString() ?: "Unknown",
-                        phoneNumber = contact["phone"]?.toString() ?: "",
-                        relationship = contact["relationship"]?.toString() ?: "Contact"
-                    )
-                }
-            } else {
-                Log.d(TAG, "No emergency contacts found, using defaults")
-                getDefaultEmergencyContacts()
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error getting emergency contacts", e)
-            return getDefaultEmergencyContacts()
-        }
+        // Always return default emergency contacts for watch
+        // Child can no longer customize these - they're system defaults
+        return getDefaultEmergencyContacts()
     }
     
     private fun getDefaultEmergencyContacts(): List<EmergencyContact> {

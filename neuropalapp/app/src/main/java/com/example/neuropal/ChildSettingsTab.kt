@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.tasks.await
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,6 +33,20 @@ fun ChildSettingsTab(
     var locationTrackingEnabled by remember { mutableStateOf(locationService.isLocationTrackingEnabled()) }
     var hasLocationPermission by remember { 
         mutableStateOf(locationService.hasLocationPermission()) 
+    }
+    
+    // Caregiver info state
+    var caregiverName by remember { mutableStateOf("Loading...") }
+    var caregiverPhone by remember { mutableStateOf("Loading...") }
+    var isLoadingCaregiver by remember { mutableStateOf(true) }
+    
+    // Load caregiver information
+    LaunchedEffect(Unit) {
+        loadCaregiverInfo(auth, db) { name, phone ->
+            caregiverName = name
+            caregiverPhone = phone
+            isLoadingCaregiver = false
+        }
     }
     
     // Permission launcher
@@ -212,6 +227,129 @@ fun ChildSettingsTab(
             }
         }
 
+        // Emergency Contact Section
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer
+            )
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(bottom = 16.dp)
+                ) {
+                    Icon(
+                        Icons.Default.ContactPhone,
+                        contentDescription = "Emergency Contact",
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Emergency Contact",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
+
+                // Caregiver Info Card
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp)
+                    ) {
+                        if (isLoadingCaregiver) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(16.dp),
+                                    strokeWidth = 2.dp
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Loading caregiver information...",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                                )
+                            }
+                        } else {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(bottom = 8.dp)
+                            ) {
+                                Icon(
+                                    Icons.Default.Person,
+                                    contentDescription = "Caregiver",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Your Caregiver",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                                )
+                            )
+                            
+                            Text(
+                                text = caregiverName,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(bottom = 4.dp)
+                            )
+                            
+                            if (caregiverPhone.isNotBlank() && caregiverPhone != "Not provided") {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        Icons.Default.Phone,
+                                        contentDescription = "Phone",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = caregiverPhone,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            } else {
+                                Text(
+                                    text = "⚠️ No phone number set",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Info text
+                Text(
+                    text = "This person will be contacted when you press the emergency button. Only your caregiver can change this information.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f)
+                )
+            }
+        }
+
         // Account Section
         Card(
             modifier = Modifier
@@ -306,5 +444,51 @@ fun ChildSettingsTab(
                 )
             }
         }
+    }
+}
+
+/**
+ * Load caregiver information for the current child user
+ */
+private suspend fun loadCaregiverInfo(
+    auth: FirebaseAuth,
+    db: FirebaseFirestore,
+    onResult: (name: String, phone: String) -> Unit
+) {
+    try {
+        val userId = auth.currentUser?.uid
+        if (userId == null) {
+            onResult("Not logged in", "Not available")
+            return
+        }
+
+        // Get child's user document
+        val userDoc = db.collection("users").document(userId).get().await()
+        val userConcepts = userDoc.get("concepts") as? List<String> ?: emptyList()
+
+        if (userConcepts.isEmpty()) {
+            onResult("No caregiver assigned", "Not available")
+            return
+        }
+
+        // Find caregiver from the first concept
+        val conceptId = userConcepts.first()
+        val conceptDoc = db.collection("concepts").document(conceptId).get().await()
+        val caregiverId = conceptDoc.getString("caregiver_id")
+
+        if (caregiverId == null) {
+            onResult("No caregiver found", "Not available")
+            return
+        }
+
+        // Get caregiver information
+        val caregiverDoc = db.collection("users").document(caregiverId).get().await()
+        val caregiverName = caregiverDoc.getString("name") ?: "Unknown Caregiver"
+        val caregiverPhone = caregiverDoc.getString("phone_number") ?: "Not provided"
+
+        onResult(caregiverName, caregiverPhone)
+
+    } catch (e: Exception) {
+        onResult("Error loading caregiver", "Not available")
     }
 }
