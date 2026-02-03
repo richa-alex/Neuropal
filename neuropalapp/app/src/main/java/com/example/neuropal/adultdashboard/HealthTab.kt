@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -23,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.neuropal.deleteOldestHealthRecords
+import com.example.neuropal.deleteLast10Records
 import com.example.neuropal.loadAdultFirebaseRecords
 import com.example.neuropal.FirebaseHealthRecord
 import com.google.firebase.auth.FirebaseAuth
@@ -101,6 +103,26 @@ fun HealthTab(
         
         Spacer(modifier = Modifier.height(16.dp))
         
+        // Tab Row
+        TabRow(
+            selectedTabIndex = selectedTab,
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.primary
+        ) {
+            Tab(
+                selected = selectedTab == 0,
+                onClick = { selectedTab = 0 },
+                text = { Text("Latest") }
+            )
+            Tab(
+                selected = selectedTab == 1,
+                onClick = { selectedTab = 1 },
+                text = { Text("History") }
+            )
+        }
+        
+        Spacer(modifier = Modifier.height(16.dp))
+        
         when (selectedTab) {
             0 -> HealthMainScreen(
                 firebaseRecords = firebaseRecords
@@ -108,12 +130,10 @@ fun HealthTab(
             1 -> HealthHistoryScreen(
                 firebaseRecords = firebaseRecords,
                 onDeleteRecords = {
-                    deleteOldestHealthRecords(auth, db, 10) { success ->
-                        if (success) {
-                            // Refresh records after deletion
-                            loadAdultFirebaseRecords(auth, db) { records ->
-                                firebaseRecords = records
-                            }
+                    deleteLast10Records(auth, db) {
+                        // Refresh records after deletion
+                        loadAdultFirebaseRecords(auth, db) { records ->
+                            firebaseRecords = records
                         }
                     }
                 }
@@ -201,6 +221,8 @@ fun HealthHistoryScreen(
     firebaseRecords: List<FirebaseHealthRecord>,
     onDeleteRecords: () -> Unit
 ) {
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -217,13 +239,14 @@ fun HealthHistoryScreen(
                 )
                 
                 if (firebaseRecords.size >= 10) {
-                    Button(
-                        onClick = onDeleteRecords,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error
-                        )
+                    IconButton(
+                        onClick = { showDeleteDialog = true }
                     ) {
-                        Text("Delete 10")
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = "Delete last 10 records",
+                            tint = Color(0xFFE57373)
+                        )
                     }
                 }
             }
@@ -248,7 +271,7 @@ fun HealthHistoryScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Health data will appear here once synced from your watch",
+                            text = "Health data will appear here once synced from your Wear OS watch",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -260,6 +283,30 @@ fun HealthHistoryScreen(
                 HealthRecordCard(record = record)
             }
         }
+    }
+    
+    // Delete confirmation dialog
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Delete Records") },
+            text = { Text("Delete the last 10 health records? This cannot be undone.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteDialog = false
+                        onDeleteRecords()
+                    }
+                ) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }
 

@@ -28,6 +28,53 @@ import io.github.boguszpawlowski.composecalendar.rememberCalendarState
 import io.github.boguszpawlowski.composecalendar.day.Day
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.tasks.await
+
+/**
+ * Load caregiver information for the current child user
+ */
+suspend fun loadCaregiverInfo(
+    auth: FirebaseAuth,
+    db: FirebaseFirestore,
+    onResult: (name: String, phone: String) -> Unit
+) {
+    try {
+        val userId = auth.currentUser?.uid
+        if (userId == null) {
+            onResult("Not logged in", "Not available")
+            return
+        }
+
+        // Get child's user document
+        val userDoc = db.collection("users").document(userId).get().await()
+        val userConcepts = userDoc.get("concepts") as? List<String> ?: emptyList()
+
+        if (userConcepts.isEmpty()) {
+            onResult("No caregiver assigned", "Not available")
+            return
+        }
+
+        // Find caregiver from the first concept
+        val conceptId = userConcepts.first()
+        val conceptDoc = db.collection("concepts").document(conceptId).get().await()
+        val caregiverId = conceptDoc.getString("caregiver_id")
+
+        if (caregiverId == null) {
+            onResult("No caregiver found", "Not available")
+            return
+        }
+
+        // Get caregiver information
+        val caregiverDoc = db.collection("users").document(caregiverId).get().await()
+        val caregiverName = caregiverDoc.getString("name") ?: "Unknown Caregiver"
+        val caregiverPhone = caregiverDoc.getString("phone_number") ?: "Not provided"
+
+        onResult(caregiverName, caregiverPhone)
+
+    } catch (e: Exception) {
+        onResult("Error loading caregiver", "Not available")
+    }
+}
 
 @Composable
 fun SettingsScreen(
@@ -52,6 +99,7 @@ fun SettingsScreen(
     var dateTasksWithCompletion by remember { mutableStateOf(listOf<Map<String, Any>>()) }
     var profileExpanded by remember { mutableStateOf(false) }
     var securityExpanded by remember { mutableStateOf(false) }
+    var emergencyExpanded by remember { mutableStateOf(false) }
     var calendarExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -307,6 +355,94 @@ fun SettingsScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
                     Text("Delete Account")
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Emergency Contact Dropdown
+        ExpandableCard(
+            title = "Emergency Contact",
+            isExpanded = emergencyExpanded,
+            onToggle = { emergencyExpanded = !emergencyExpanded }
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp)
+            ) {
+                var caregiverName by remember { mutableStateOf("Loading...") }
+                var caregiverPhone by remember { mutableStateOf("Loading...") }
+                var isLoadingCaregiver by remember { mutableStateOf(true) }
+                
+                LaunchedEffect(Unit) {
+                    loadCaregiverInfo(auth, db) { name, phone ->
+                        caregiverName = name
+                        caregiverPhone = phone
+                        isLoadingCaregiver = false
+                    }
+                }
+                
+                if (isLoadingCaregiver) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(16.dp)
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = "Loading caregiver information...",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                } else {
+                    // Caregiver Name Field (Read-only)
+                    TextField(
+                        value = caregiverName,
+                        onValueChange = { }, // Read-only
+                        label = { Text("Caregiver Name") },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = false,
+                        colors = TextFieldDefaults.colors(
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            disabledTextColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    
+                    // Phone Number Field (Read-only)
+                    TextField(
+                        value = if (caregiverPhone.isNotBlank() && caregiverPhone != "Not provided") {
+                            caregiverPhone
+                        } else {
+                            "No phone number set"
+                        },
+                        onValueChange = { }, // Read-only
+                        label = { Text("Emergency Phone") },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = false,
+                        colors = TextFieldDefaults.colors(
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            disabledTextColor = if (caregiverPhone.isNotBlank() && caregiverPhone != "Not provided") {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                MaterialTheme.colorScheme.error
+                            }
+                        )
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    
+                    // Info text
+                    Text(
+                        text = "This person will be contacted in case of emergencies. Contact your caregiver to update this information.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
                 }
             }
         }

@@ -96,7 +96,8 @@ class MainActivity : ComponentActivity() {
         
         setContent {
             NeuropalTheme {
-                var showSplash by remember { mutableStateOf(true) }
+                var showInitialSplash by remember { mutableStateOf(true) }
+                var showAnimatedSplash by remember { mutableStateOf(false) }
                 var isCheckingAuth by remember { mutableStateOf(true) }
                 val navController = rememberNavController()
                 val auth = FirebaseAuth.getInstance()
@@ -104,9 +105,9 @@ class MainActivity : ComponentActivity() {
                 var showTabs by remember { mutableStateOf(false) }
                 val coroutineScope = rememberCoroutineScope()
 
-                // Check authentication status after splash
-                LaunchedEffect(showSplash) {
-                    if (!showSplash && isCheckingAuth) {
+                // Check authentication status after both splash screens
+                LaunchedEffect(showInitialSplash, showAnimatedSplash) {
+                    if (!showInitialSplash && !showAnimatedSplash && isCheckingAuth) {
                         try {
                             val currentUser = auth.currentUser
                             if (currentUser != null) {
@@ -196,9 +197,15 @@ class MainActivity : ComponentActivity() {
                 }
 
                 when {
-                    showSplash -> {
+                    showInitialSplash -> {
+                        InitialSplashScreen {
+                            showInitialSplash = false
+                            showAnimatedSplash = true
+                        }
+                    }
+                    showAnimatedSplash -> {
                         AnimatedSplashScreen {
-                            showSplash = false
+                            showAnimatedSplash = false
                         }
                     }
                     isCheckingAuth -> {

@@ -18,8 +18,32 @@ data class FirebaseHealthRecord(
     val heartRateAvg: Double = 0.0,
     val heartRateMax: Double = 0.0,
     val heartRateMin: Double = 0.0,
-    val sleepTotal: Long = 0
+    val sleepTotal: Long = 0,
+    val source: String = "unknown" // Data source: "wear_os", "manual", "samsung_health", etc.
 )
+
+/**
+ * Filter health records to only accept data from Wear OS source
+ * Sorts by timestamp descending (newest first)
+ */
+fun filterDuplicateHealthRecords(records: List<FirebaseHealthRecord>): List<FirebaseHealthRecord> {
+    if (records.isEmpty()) return records
+    
+    // Only accept Wear OS data
+    val wearOsRecords = records.filter { record ->
+        record.source == "wear_os"
+    }
+    
+    // Sort by timestamp descending (newest first)
+    return wearOsRecords.sortedByDescending { record ->
+        try {
+            LocalDateTime.parse(record.timestamp)
+        } catch (e: Exception) {
+            // Fallback for malformed timestamps
+            LocalDateTime.MIN
+        }
+    }
+}
 
 /**
  * Load Firebase health records for adult users
@@ -34,7 +58,7 @@ fun loadAdultFirebaseRecords(
     db.collection("health_data")
         .whereEqualTo("userId", userId)
         .orderBy("timestamp", Query.Direction.DESCENDING)
-        .limit(50)
+        .limit(100) // Get more records to filter duplicates properly
         .get()
         .addOnSuccessListener { documents ->
             val records = documents.map { doc ->
@@ -47,10 +71,13 @@ fun loadAdultFirebaseRecords(
                     heartRateAvg = doc.getDouble("heartRateAvg") ?: 0.0,
                     heartRateMax = doc.getDouble("heartRateMax") ?: 0.0,
                     heartRateMin = doc.getDouble("heartRateMin") ?: 0.0,
-                    sleepTotal = doc.getLong("sleepTotal") ?: 0
+                    sleepTotal = doc.getLong("sleepTotal") ?: 0,
+                    source = doc.getString("source") ?: "unknown"
                 )
             }
-            onComplete(records)
+            // Apply filtering to remove duplicates
+            val filteredRecords = filterDuplicateHealthRecords(records)
+            onComplete(filteredRecords.take(50)) // Limit to 50 after filtering
         }
         .addOnFailureListener {
             onComplete(emptyList())
@@ -70,6 +97,7 @@ fun loadFirebaseRecords(
     db.collection("health_data")
         .whereEqualTo("userId", userId)
         .orderBy("timestamp", Query.Direction.DESCENDING)
+        .limit(100) // Get more records to filter duplicates properly
         .get()
         .addOnSuccessListener { documents ->
             val records = documents.map { doc ->
@@ -82,10 +110,13 @@ fun loadFirebaseRecords(
                     heartRateAvg = doc.getDouble("heartRateAvg") ?: 0.0,
                     heartRateMax = doc.getDouble("heartRateMax") ?: 0.0,
                     heartRateMin = doc.getDouble("heartRateMin") ?: 0.0,
-                    sleepTotal = doc.getLong("sleepTotal") ?: 0
+                    sleepTotal = doc.getLong("sleepTotal") ?: 0,
+                    source = doc.getString("source") ?: "unknown"
                 )
             }
-            onResult(records)
+            // Apply filtering to remove duplicates
+            val filteredRecords = filterDuplicateHealthRecords(records)
+            onResult(filteredRecords)
         }
         .addOnFailureListener { e ->
             Log.e("HealthScreen", "Error loading records: ${e.message}")
