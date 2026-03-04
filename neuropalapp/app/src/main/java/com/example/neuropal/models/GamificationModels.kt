@@ -12,8 +12,7 @@ data class UserProgress(
     val longestStreak: Int = 0,
     val lastActivityDate: String = "",
     val weeklyXP: Int = 0,
-    val monthlyXP: Int = 0,
-    val achievements: List<String> = emptyList()
+    val monthlyXP: Int = 0
 ) {
     fun toFirestore(): Map<String, Any> {
         return mapOf(
@@ -23,8 +22,7 @@ data class UserProgress(
             "longestStreak" to longestStreak,
             "lastActivityDate" to lastActivityDate,
             "weeklyXP" to weeklyXP,
-            "monthlyXP" to monthlyXP,
-            "achievements" to achievements
+            "monthlyXP" to monthlyXP
         )
     }
     
@@ -38,8 +36,7 @@ data class UserProgress(
                 longestStreak = (data["longestStreak"] as? Long)?.toInt() ?: 0,
                 lastActivityDate = data["lastActivityDate"] as? String ?: "",
                 weeklyXP = (data["weeklyXP"] as? Long)?.toInt() ?: 0,
-                monthlyXP = (data["monthlyXP"] as? Long)?.toInt() ?: 0,
-                achievements = data["achievements"] as? List<String> ?: emptyList()
+                monthlyXP = (data["monthlyXP"] as? Long)?.toInt() ?: 0
             )
         }
         
@@ -73,23 +70,6 @@ data class XPReward(
         val SOCIAL_TASK = XPReward("social_task", 25, 1.0f, "Community task completed")
     }
 }
-
-@JsonClass(generateAdapter = true)
-data class Achievement(
-    val id: String,
-    val title: String,
-    val description: String,
-    val icon: String,
-    val xpReward: Int,
-    val requirement: AchievementRequirement
-)
-
-@JsonClass(generateAdapter = true)
-data class AchievementRequirement(
-    val type: String, // "streak", "total_xp", "tasks_completed", "games_won"
-    val target: Int,
-    val timeframe: String? = null // "daily", "weekly", "monthly", null for all-time
-)
 
 @JsonClass(generateAdapter = true)
 data class Leaderboard(

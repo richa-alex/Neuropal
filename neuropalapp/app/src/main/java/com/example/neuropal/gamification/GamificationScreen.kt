@@ -44,7 +44,6 @@ fun GamificationScreen(
     val coroutineScope = rememberCoroutineScope()
     var userProgress by remember { mutableStateOf<UserProgress?>(null) }
     var leaderboards by remember { mutableStateOf<List<Leaderboard>>(emptyList()) }
-    var achievements by remember { mutableStateOf<List<Achievement>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
     
     val userId = auth.currentUser?.uid ?: return
@@ -57,10 +56,6 @@ fun GamificationScreen(
             
             loadLeaderboards(db, userId, isChildUser) { boards ->
                 leaderboards = boards
-            }
-            
-            loadAchievements(db, userId) { achievementList ->
-                achievements = achievementList
             }
             
             isLoading = false
@@ -110,19 +105,6 @@ fun GamificationScreen(
                         )
                     }
                 }
-            }
-            
-            item {
-                Text(
-                    text = "Achievements",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
-                
-                AchievementsGrid(
-                    achievements = achievements,
-                    unlockedAchievements = userProgress?.achievements ?: emptyList()
-                )
             }
         }
     }
@@ -388,98 +370,6 @@ fun LeaderboardEntry(
     }
 }
 
-@Composable
-fun AchievementsGrid(
-    achievements: List<Achievement>,
-    unlockedAchievements: List<String>
-) {
-    Column {
-        achievements.chunked(3).forEach { row ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                row.forEach { achievement ->
-                    AchievementBadge(
-                        achievement = achievement,
-                        isUnlocked = unlockedAchievements.contains(achievement.id),
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                
-                // Fill remaining space if row is not complete
-                repeat(3 - row.size) {
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-    }
-}
-
-@Composable
-fun AchievementBadge(
-    achievement: Achievement,
-    isUnlocked: Boolean,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = if (isUnlocked) 
-                MaterialTheme.colorScheme.primaryContainer 
-            else 
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Icon(
-                imageVector = getAchievementIcon(achievement.icon),
-                contentDescription = achievement.title,
-                modifier = Modifier.size(32.dp),
-                tint = if (isUnlocked) 
-                    MaterialTheme.colorScheme.primary 
-                else 
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
-            )
-            
-            Spacer(modifier = Modifier.height(8.dp))
-            
-            Text(
-                text = achievement.title,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = if (isUnlocked) 
-                    MaterialTheme.colorScheme.onPrimaryContainer 
-                else 
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-            )
-            
-            if (isUnlocked) {
-                Text(
-                    text = "+${achievement.xpReward} XP",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
-    }
-}
-
-private fun getAchievementIcon(iconName: String): androidx.compose.ui.graphics.vector.ImageVector {
-    return when (iconName) {
-        "star" -> Icons.Default.Star
-        "trophy" -> Icons.Default.EmojiEvents
-        "fire" -> Icons.Default.LocalFireDepartment
-        "target" -> Icons.Default.GpsFixed
-        "crown" -> Icons.Default.WorkspacePremium
-        else -> Icons.Default.EmojiEvents
-    }
-}
-
 // Data loading functions
 private suspend fun loadUserProgress(
     db: FirebaseFirestore,
@@ -657,48 +547,4 @@ private suspend fun createGlobalLeaderboard(
     } catch (e: Exception) {
         null
     }
-}
-
-private suspend fun loadAchievements(
-    db: FirebaseFirestore,
-    userId: String,
-    onResult: (List<Achievement>) -> Unit
-) {
-    // Hardcoded achievements for now
-    val achievements = listOf(
-        Achievement(
-            id = "first_task",
-            title = "First Steps",
-            description = "Complete your first task",
-            icon = "star",
-            xpReward = 10,
-            requirement = AchievementRequirement("tasks_completed", 1)
-        ),
-        Achievement(
-            id = "streak_7",
-            title = "Week Warrior",
-            description = "Maintain a 7-day streak",
-            icon = "fire",
-            xpReward = 50,
-            requirement = AchievementRequirement("streak", 7)
-        ),
-        Achievement(
-            id = "level_5",
-            title = "Rising Star",
-            description = "Reach level 5",
-            icon = "trophy",
-            xpReward = 100,
-            requirement = AchievementRequirement("level", 5)
-        ),
-        Achievement(
-            id = "perfect_week",
-            title = "Perfect Week",
-            description = "Complete all tasks for 7 days",
-            icon = "crown",
-            xpReward = 200,
-            requirement = AchievementRequirement("perfect_days", 7, "weekly")
-        )
-    )
-    
-    onResult(achievements)
 }

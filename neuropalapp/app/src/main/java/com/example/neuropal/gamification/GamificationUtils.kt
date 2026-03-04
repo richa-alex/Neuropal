@@ -79,58 +79,6 @@ object GamificationUtils {
     }
     
     /**
-     * Check and award achievements based on user progress
-     */
-    suspend fun checkAndAwardAchievements(
-        db: FirebaseFirestore,
-        userId: String
-    ): List<String> {
-        return try {
-            val progressDoc = db.collection("users").document(userId)
-                .collection("progress").document("current").get().await()
-            
-            if (!progressDoc.exists()) return emptyList()
-            
-            val progress = UserProgress.fromFirestore(userId, progressDoc.data ?: emptyMap())
-            val newAchievements = mutableListOf<String>()
-            
-            // Check various achievement conditions
-            val achievementChecks = mapOf(
-                "first_task" to (progress.totalXP >= 10),
-                "streak_7" to (progress.currentStreak >= 7),
-                "level_5" to (progress.level >= 5),
-                "xp_100" to (progress.totalXP >= 100),
-                "xp_500" to (progress.totalXP >= 500),
-                "xp_1000" to (progress.totalXP >= 1000),
-                "streak_30" to (progress.currentStreak >= 30),
-                "level_10" to (progress.level >= 10)
-            )
-            
-            achievementChecks.forEach { (achievementId, condition) ->
-                if (condition && !progress.achievements.contains(achievementId)) {
-                    newAchievements.add(achievementId)
-                }
-            }
-            
-            // Update achievements if any new ones were earned
-            if (newAchievements.isNotEmpty()) {
-                val updatedAchievements = progress.achievements + newAchievements
-                db.collection("users").document(userId)
-                    .collection("progress").document("current")
-                    .update("achievements", updatedAchievements).await()
-                
-                // Award bonus XP for achievements
-                val bonusXP = newAchievements.size * 50
-                awardXP(db, userId, bonusXP, "Achievement bonus")
-            }
-            
-            newAchievements
-        } catch (e: Exception) {
-            emptyList()
-        }
-    }
-    
-    /**
      * Get user's current progress
      */
     suspend fun getUserProgress(
