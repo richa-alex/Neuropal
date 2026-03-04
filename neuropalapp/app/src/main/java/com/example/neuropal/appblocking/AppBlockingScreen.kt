@@ -32,6 +32,26 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
+/**
+ * App Blocking Screen
+ * 
+ * Allows caregivers to block distracting apps for child users.
+ * 
+ * Block Modes:
+ * - BLOCK_INDEFINITELY: App is always blocked
+ * - BLOCK_DURING_TASKS: App is blocked only when user has active tasks (time-based)
+ * - PAY_AND_UNBLOCK: User can spend time bank minutes to temporarily unblock
+ * - UNBLOCK: App is not blocked
+ * 
+ * How "Block During Tasks" works:
+ * 1. TaskMonitoringService runs in background monitoring task schedules
+ * 2. Checks every 30 seconds if current time falls within any task's time window
+ * 3. For adult users: checks users/{userId}/tasks collection
+ * 4. For child users: checks concepts/{conceptId}/tasks collections
+ * 5. When active task detected, notifies AppBlockingService via START_TASK intent
+ * 6. When no active tasks, notifies via STOP_TASK intent
+ * 7. AppBlockingService blocks apps with BLOCK_DURING_TASKS mode when isTaskActive=true
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppBlockingScreen(

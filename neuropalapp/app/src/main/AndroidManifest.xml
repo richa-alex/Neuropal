@@ -94,6 +94,16 @@
             android:value="App blocking and digital wellbeing" />
     </service>
 
+    <!-- Task Monitoring Service -->
+    <service 
+        android:name=".services.TaskMonitoringService"
+        android:exported="false"
+        android:foregroundServiceType="specialUse">
+        <property 
+            android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+            android:value="Task monitoring for app blocking" />
+    </service>
+
     <!-- Sticky Note Widget -->
     <receiver android:name=".widgets.StickyNoteWidget"
         android:exported="true">

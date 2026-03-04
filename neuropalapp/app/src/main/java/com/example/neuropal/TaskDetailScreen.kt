@@ -140,6 +140,9 @@ fun TaskDetailScreen(
                                                     .addOnSuccessListener {
                                                         Toast.makeText(context, "Task completed! +$pointsEarned points", Toast.LENGTH_SHORT).show()
                                                         status = "done"
+                                                        
+                                                        // Notify task monitoring service to re-check active tasks
+                                                        com.example.neuropal.utils.TaskMonitoringUtils.triggerTaskCheck(context)
                                                     }
                                                     .addOnFailureListener { e ->
                                                         Log.e("TaskDetailScreen", "Points update failed: ${e.message}")

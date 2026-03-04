@@ -85,10 +85,14 @@ class AppBlockingManager(private val activity: ComponentActivity) {
     }
     
     fun stopAppBlocking() {
-        val intent = Intent(activity, AppBlockingService::class.java).apply {
+        // Stop app blocking service
+        val blockingIntent = Intent(activity, AppBlockingService::class.java).apply {
             action = "STOP_SERVICE"
         }
-        activity.stopService(intent)
+        activity.stopService(blockingIntent)
+        
+        // Stop task monitoring service
+        com.example.neuropal.utils.TaskMonitoringUtils.stopTaskMonitoring(activity)
     }
     
     fun setTaskActive(isActive: Boolean) {
@@ -185,12 +189,16 @@ class AppBlockingManager(private val activity: ComponentActivity) {
     }
     
     private fun startAppBlockingService() {
-        val intent = Intent(activity, AppBlockingService::class.java)
+        // Start app blocking service
+        val blockingIntent = Intent(activity, AppBlockingService::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            activity.startForegroundService(intent)
+            activity.startForegroundService(blockingIntent)
         } else {
-            activity.startService(intent)
+            activity.startService(blockingIntent)
         }
+        
+        // Start task monitoring service to track active tasks
+        com.example.neuropal.utils.TaskMonitoringUtils.startTaskMonitoring(activity)
     }
     
     fun isAppBlockingActive(): Boolean {

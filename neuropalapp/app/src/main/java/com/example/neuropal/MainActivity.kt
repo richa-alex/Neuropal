@@ -73,6 +73,21 @@ class MainActivity : ComponentActivity() {
         phoneDataService = PhoneDataService(this)
         appBlockingManager = AppBlockingManager(this)
         
+        // Start task monitoring service if app blocking is active
+        if (appBlockingManager.isAppBlockingActive()) {
+            try {
+                val intent = Intent(this, com.example.neuropal.services.TaskMonitoringService::class.java)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    startForegroundService(intent)
+                } else {
+                    startService(intent)
+                }
+                Log.d("MainActivity", "Started TaskMonitoringService")
+            } catch (e: Exception) {
+                Log.e("MainActivity", "Failed to start TaskMonitoringService", e)
+            }
+        }
+        
         // Pre-warm GPS for faster emergency response
         try {
             val locationService = LocationService(this, FirebaseAuth.getInstance(), FirebaseFirestore.getInstance())
