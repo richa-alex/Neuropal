@@ -298,7 +298,7 @@ fun ChatBotSection(
                         coroutineScope.launch {
                             isLoading = true
                             try {
-                                val response = getChatResponse(auth, tasks, currentQuery)
+                                val response = getChatResponse(auth, tasks, currentQuery, messages)
                                 val aiMessage = ChatMessage(response, false)
                                 messages = messages + aiMessage
                             } catch (e: Exception) {
@@ -601,7 +601,7 @@ suspend fun getTaskFeedback(auth: FirebaseAuth, tasks: List<Task>): TaskFeedback
     return callGeminiAPI(prompt, TaskFeedback::class.java)
 }
 
-suspend fun getChatResponse(auth: FirebaseAuth, tasks: List<Task>, query: String): String {
+suspend fun getChatResponse(auth: FirebaseAuth, tasks: List<Task>, query: String, conversationHistory: List<ChatMessage>): String {
     val tasksData = tasks.joinToString("\n") { task ->
         "Task: ${task.title}, Time: ${task.startTime} - ${task.endTime}, " +
         "Daily: ${task.isDaily}, Priority: ${task.priority}, " +
@@ -609,18 +609,15 @@ suspend fun getChatResponse(auth: FirebaseAuth, tasks: List<Task>, query: String
         "Completed today: ${task.isCompletedForDate(LocalDate.now())}"
     }
     
-    val prompt = """
+    val systemPrompt = """
         You are Supa AI, an assistant for task management.
         Tasks with completion history: $tasksData
-        User query: $query
         
-        Provide a concise, natural, human-like response in a single paragraph, addressing the query directly.
+        Provide concise, natural, human-like responses in a single paragraph, addressing queries directly.
         Keep the tone neutral, supportive, and clear.
-        Return the response as plain text, without JSON or markdown formatting.
     """.trimIndent()
     
-    val response = callGeminiAPIText(prompt)
-    return response
+    return callGeminiAPIWithHistory(systemPrompt, conversationHistory, query)
 }
 
 suspend fun getAIPlan(auth: FirebaseAuth, tasks: List<Task>, userNotes: String): AIPlan {
@@ -704,6 +701,76 @@ suspend fun acceptAIPlan(auth: FirebaseAuth, changes: List<AITaskChange>) {
 }
 
 // Gemini API calls
+suspend fun callGeminiAPIWithHistory(systemPrompt: String, conversationHistory: List<ChatMessage>, currentMessage: String): String {
+    return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val url = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${ApiConfig.GEMINI_API_KEY}")
+        val connection = url.openConnection() as HttpURLConnection
+        
+        connection.requestMethod = "POST"
+        connection.setRequestProperty("Content-Type", "application/json")
+        connection.doOutput = true
+        
+        // Get last 5 messages
+        val recentMessages = conversationHistory.takeLast(5)
+        
+        val payload = JSONObject().apply {
+            // Add system instruction
+            put("system_instruction", JSONObject().apply {
+                put("parts", org.json.JSONArray().apply {
+                    put(JSONObject().apply {
+                        put("text", systemPrompt)
+                    })
+                })
+            })
+            
+            // Add conversation history
+            put("contents", org.json.JSONArray().apply {
+                // Add recent conversation history
+                recentMessages.forEach { message ->
+                    put(JSONObject().apply {
+                        put("role", if (message.isUser) "user" else "model")
+                        put("parts", org.json.JSONArray().apply {
+                            put(JSONObject().apply {
+                                put("text", message.text)
+                            })
+                        })
+                    })
+                }
+                
+                // Add current user message
+                put(JSONObject().apply {
+                    put("role", "user")
+                    put("parts", org.json.JSONArray().apply {
+                        put(JSONObject().apply {
+                            put("text", currentMessage)
+                        })
+                    })
+                })
+            })
+        }
+        
+        OutputStreamWriter(connection.outputStream).use { writer ->
+            writer.write(payload.toString())
+            writer.flush()
+        }
+        
+        val responseCode = connection.responseCode
+        if (responseCode == HttpURLConnection.HTTP_OK) {
+            val response = connection.inputStream.bufferedReader().readText()
+            val jsonResponse = JSONObject(response)
+            jsonResponse.getJSONArray("candidates")
+                .getJSONObject(0)
+                .getJSONObject("content")
+                .getJSONArray("parts")
+                .getJSONObject(0)
+                .getString("text")
+                .trim()
+        } else {
+            throw Exception("API call failed with code: $responseCode")
+        }
+    }
+}
+
 suspend fun <T> callGeminiAPI(prompt: String, responseClass: Class<T>): T {
     return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val url = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${ApiConfig.GEMINI_API_KEY}")

@@ -139,7 +139,7 @@ fun SupaAIScreen(
         coroutineScope.launch {
             isLoading = true
             try {
-                val response = getSupaAIResponse(messageToSend, auth, db, userData)
+                val response = getSupaAIResponse(messageToSend, auth, db, userData, messages)
                 val aiMessage = ChatMessage(
                     id = "ai_${System.currentTimeMillis()}",
                     message = response,
@@ -376,7 +376,13 @@ fun MessageBubble(message: ChatMessage) {
     }
 }
 
-suspend fun getSupaAIResponse(userMessage: String, auth: FirebaseAuth, db: FirebaseFirestore, userData: Map<String, Any>?): String {
+suspend fun getSupaAIResponse(
+    userMessage: String, 
+    auth: FirebaseAuth, 
+    db: FirebaseFirestore, 
+    userData: Map<String, Any>?,
+    conversationHistory: List<ChatMessage>
+): String {
     return try {
         // Get user's tasks and completions for context
         val userId = auth.currentUser?.uid ?: ""
@@ -450,7 +456,7 @@ suspend fun getSupaAIResponse(userMessage: String, auth: FirebaseAuth, db: Fireb
             if (goals.isNotEmpty()) append(", Goals: ${goals.joinToString(", ")}")
         }
 
-        val prompt = """
+        val systemPrompt = """
 You are Supa AI, a helpful and friendly AI assistant for kids. You should be:
 - Kind and supportive without being overly sweet
 - Use natural, conversational language 
@@ -467,15 +473,85 @@ Tasks context:
 $tasksContext
 $completionsContext
 
-Child's message: "$userMessage"
-
 Respond helpfully and encouragingly. If they ask about tasks, give them useful information. Be genuine and avoid being overly enthusiastic or childish. Consider their specific conditions and interests in your response.
         """.trimIndent()
 
-        callGeminiAPIText(prompt)
+        callGeminiAPIWithHistory(systemPrompt, conversationHistory, userMessage)
     } catch (e: Exception) {
         Log.e("SupaAI", "Error calling Gemini API: ${e.message}")
         "Sorry, I'm having connection issues right now. Try again in a moment."
+    }
+}
+
+suspend fun callGeminiAPIWithHistory(systemPrompt: String, conversationHistory: List<ChatMessage>, currentMessage: String): String {
+    return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val url = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${com.example.neuropal.config.ApiConfig.GEMINI_API_KEY}")
+        val connection = url.openConnection() as HttpURLConnection
+        
+        connection.requestMethod = "POST"
+        connection.setRequestProperty("Content-Type", "application/json")
+        connection.doOutput = true
+        
+        // Get last 5 messages (excluding welcome message and current message)
+        val recentMessages = conversationHistory
+            .filter { it.id != "welcome" } // Exclude welcome message
+            .takeLast(5) // Get last 5 messages
+        
+        val payload = JSONObject().apply {
+            // Add system instruction
+            put("system_instruction", JSONObject().apply {
+                put("parts", org.json.JSONArray().apply {
+                    put(JSONObject().apply {
+                        put("text", systemPrompt)
+                    })
+                })
+            })
+            
+            // Add conversation history
+            put("contents", org.json.JSONArray().apply {
+                // Add recent conversation history
+                recentMessages.forEach { message ->
+                    put(JSONObject().apply {
+                        put("role", if (message.isFromUser) "user" else "model")
+                        put("parts", org.json.JSONArray().apply {
+                            put(JSONObject().apply {
+                                put("text", message.message)
+                            })
+                        })
+                    })
+                }
+                
+                // Add current user message
+                put(JSONObject().apply {
+                    put("role", "user")
+                    put("parts", org.json.JSONArray().apply {
+                        put(JSONObject().apply {
+                            put("text", currentMessage)
+                        })
+                    })
+                })
+            })
+        }
+        
+        OutputStreamWriter(connection.outputStream).use { writer ->
+            writer.write(payload.toString())
+            writer.flush()
+        }
+        
+        val responseCode = connection.responseCode
+        if (responseCode == HttpURLConnection.HTTP_OK) {
+            val response = connection.inputStream.bufferedReader().readText()
+            val jsonResponse = JSONObject(response)
+            jsonResponse.getJSONArray("candidates")
+                .getJSONObject(0)
+                .getJSONObject("content")
+                .getJSONArray("parts")
+                .getJSONObject(0)
+                .getString("text")
+                .trim()
+        } else {
+            throw Exception("API call failed with code: $responseCode")
+        }
     }
 }
 
