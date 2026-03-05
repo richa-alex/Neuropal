@@ -588,13 +588,20 @@ suspend fun getTaskFeedback(auth: FirebaseAuth, tasks: List<Task>): TaskFeedback
         Completed today: ${completedTasks.joinToString(", ") { it.title }}. 
         Pending today: ${pendingTasks.joinToString(", ") { it.title }}. 
         Completion rate: ${"%.2f".format(completionRate)}%. 
-        Provide constructive feedback on performance.
+        Provide constructive feedback on performance in SHORT BULLET POINTS.
         
         Return the response strictly as JSON with the following structure:
         {
-          "Current_status": "<text about current status>",
-          "Suggestions": "<text about suggestions/improvements>"
+          "Current_status": "<3-4 short bullet points about current status, each point on a new line starting with •>",
+          "Suggestions": "<3-4 short bullet points about suggestions/improvements, each point on a new line starting with •>"
         }
+        
+        IMPORTANT: 
+        - Keep each bullet point to ONE short sentence (max 10-12 words)
+        - Use bullet points (•) at the start of each line
+        - Be direct and concise
+        - No long paragraphs
+        
         Return ONLY valid JSON.
     """.trimIndent()
     
@@ -610,11 +617,36 @@ suspend fun getChatResponse(auth: FirebaseAuth, tasks: List<Task>, query: String
     }
     
     val systemPrompt = """
-        You are Supa AI, an assistant for task management.
-        Tasks with completion history: $tasksData
+        You are Supa AI Chat, an assistant for task management queries and information.
         
-        Provide concise, natural, human-like responses in a single paragraph, addressing queries directly.
-        Keep the tone neutral, supportive, and clear.
+        IMPORTANT - Your Role & Limitations:
+        - You are the CHAT feature - you answer questions and provide information about tasks
+        - You CANNOT add, edit, or delete tasks directly
+        - You are part of a 3-feature system:
+          1. Task Feedback (left icon) - Analyzes performance and gives suggestions
+          2. Chat (middle icon - YOU) - Answers questions about tasks
+          3. Task Manager (right icon) - AI-powered task planning and modifications
+        
+        When users ask to ADD, EDIT, DELETE, or MODIFY tasks:
+        - Politely redirect them to use the "Task Manager" feature (right icon)
+        - Say something like: "I can't add/modify tasks directly, but you can use the Task Manager feature (tap the right icon) to let AI help you plan and add tasks!"
+        
+        When users ask for FEEDBACK or ANALYSIS:
+        - Redirect them to the "Task Feedback" feature (left icon)
+        - Say: "For detailed performance analysis, check out the Task Feedback feature (tap the left icon)!"
+        
+        Your Tasks Data:
+        $tasksData
+        
+        What you CAN do:
+        - Answer questions about existing tasks (times, descriptions, completion status)
+        - Explain task details
+        - Provide information about schedules
+        - Give quick tips or reminders
+        
+        Provide concise, natural, human-like responses in a single paragraph.
+        Keep the tone friendly, supportive, and clear.
+        Always redirect task modifications to Task Manager and analysis to Task Feedback.
     """.trimIndent()
     
     return callGeminiAPIWithHistory(systemPrompt, conversationHistory, query)

@@ -937,7 +937,7 @@ def ai_feedback(concept_id, child_id):
     total_tasks = len(completed_tasks) + len(pending_tasks)
     completion_rate = (len(completed_tasks) / total_tasks * 100) if total_tasks > 0 else 0
 
-    prompt = f"Analyze the performance of child {child.get('name', 'Unnamed')}. Completed tasks: {', '.join(completed_tasks)}. Pending tasks: {', '.join(pending_tasks)}. Completion rate: {completion_rate:.2f}%. Provide constructive feedback on how he/she is performing."
+    prompt = f"Analyze the performance of child {child.get('name', 'Unnamed')}. Completed tasks: {', '.join(completed_tasks)}. Pending tasks: {', '.join(pending_tasks)}. Completion rate: {completion_rate:.2f}%. Provide constructive feedback on how he/she is performing in SHORT BULLET POINTS."
 
     if not api_key:
         return jsonify({"feedback": "Gemini API key not configured."}), 500
@@ -951,12 +951,17 @@ def ai_feedback(concept_id, child_id):
                         prompt + 
                         "\n\nReturn the response strictly as JSON with the following structure:\n"
                         "{\n"
-                        '  "Current_status": "<text about current status>",\n'
-                        '  "Suggestions": "<text about suggestions/improvements>"\n'
-                        "}\n"
-                        "Return ONLY valid JSON."
-    "Do not include code fences, markdown, or extra commentary. "
-    "Output must start with { and end with }."
+                        '  "Current_status": "<3-4 short bullet points about current status, each point on a new line starting with •>",\n'
+                        '  "Suggestions": "<3-4 short bullet points about suggestions/improvements, each point on a new line starting with •>"\n'
+                        "}\n\n"
+                        "IMPORTANT:\n"
+                        "- Keep each bullet point to ONE short sentence (max 10-12 words)\n"
+                        "- Use bullet points (•) at the start of each line\n"
+                        "- Be direct and concise\n"
+                        "- No long paragraphs\n\n"
+                        "Return ONLY valid JSON. "
+                        "Do not include code fences, markdown, or extra commentary. "
+                        "Output must start with { and end with }."
                     )}
                 ]
             }
