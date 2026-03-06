@@ -195,8 +195,9 @@ class TaskMonitoringService : Service() {
                 .await()
             
             for (doc in tasksSnapshot.documents) {
-                val startTimeStr = doc.getString("start_time") ?: continue
-                val endTimeStr = doc.getString("end_time") ?: continue
+                // Support both formats during migration: snake_case (new) and camelCase (old)
+                val startTimeStr = doc.getString("start_time") ?: doc.getString("startTime") ?: continue
+                val endTimeStr = doc.getString("end_time") ?: doc.getString("endTime") ?: continue
                 val isDaily = doc.getBoolean("isDaily") ?: false
                 val completed = doc.getBoolean("completed") ?: false
                 val completedDates = doc.get("completedDates") as? List<String> ?: emptyList()
@@ -242,8 +243,9 @@ class TaskMonitoringService : Service() {
                     .await()
                 
                 for (taskDoc in tasksSnapshot.documents) {
-                    val startTimeStr = taskDoc.getString("start_time") ?: continue
-                    val endTimeStr = taskDoc.getString("end_time") ?: continue
+                    // Support both formats during migration: snake_case (new) and camelCase (old)
+                    val startTimeStr = taskDoc.getString("start_time") ?: taskDoc.getString("startTime") ?: continue
+                    val endTimeStr = taskDoc.getString("end_time") ?: taskDoc.getString("endTime") ?: continue
                     
                     try {
                         val startTime = LocalTime.parse(startTimeStr)
