@@ -83,8 +83,9 @@ data class Task(
     companion object {
         fun fromFirestore(doc: com.google.firebase.firestore.DocumentSnapshot): Task? {
             return try {
-                val rawStartTime = doc.getString("startTime")
-                val rawEndTime = doc.getString("endTime")
+                // Support both formats during migration: snake_case (new) and camelCase (old)
+                val rawStartTime = doc.getString("start_time") ?: doc.getString("startTime")
+                val rawEndTime = doc.getString("end_time") ?: doc.getString("endTime")
                 val isDaily = doc.getBoolean("isDaily") ?: false
                 val startTime = if (rawStartTime != null && !isDaily) {
                     val normalizedStartTime = rawStartTime.replace("(\\d{4}-\\d{2}-\\d{2})(\\d{2}:\\d{2}:\\d{2}Z)".toRegex(), "$1T$2")
@@ -127,8 +128,8 @@ data class Task(
             "description" to description,
             "isDaily" to isDaily,
             "priority" to priority,
-            "startTime" to startTime,
-            "endTime" to endTime,
+            "start_time" to startTime,
+            "end_time" to endTime,
             "completed" to completed,
             "completedDates" to completedDates
         )
