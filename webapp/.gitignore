@@ -2,3 +2,15 @@ myenv
 __pycache__
 *.pyc
 .idea/
+# Secrets
+firebase_credentials.json
+*.json
+
+# Twilio/API secrets
+TwilioSmsService.kt
+
+# Android Studio
+.idea/
+.gradle/
+build/
+local.properties
